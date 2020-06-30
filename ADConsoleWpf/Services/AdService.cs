@@ -33,7 +33,8 @@ namespace ADConsole.Services
         public string PdcHost { get { return _pdcHost; } }
         public string LdapHost { get { return _ldapHost; } }
         public string AuthUser { get { return _authUser; } }
-        public string AuthPassword { get { return _password; } }
+        /// <summary>当前连接账户的密码（仅供同程序集内的权限判定使用，不对外暴露）</summary>
+        internal string AuthPassword { get { return _password; } }
 
         public void Connect(StoredCredential cred)
         {
@@ -228,10 +229,22 @@ namespace ADConsole.Services
             return s;
         }
 
+        /// <summary>单次搜索最多返回的对象数（防止大 OU 一次拉爆内存）</summary>
+        public const int MaxSearchResults = 5000;
+
         /// <summary>按类型 + 关键字查询对象</summary>
         public List<AdObject> SearchObjects(AdKind kind, string baseDn, string keyword, bool recursive)
         {
+            bool truncated;
+            return SearchObjects(kind, baseDn, keyword, recursive, out truncated);
+        }
+
+        /// <summary>按类型 + 关键字查询对象（truncated 表示结果被上限截断）</summary>
+        public List<AdObject> SearchObjects(AdKind kind, string baseDn, string keyword, bool recursive,
+            out bool truncated)
+        {
             List<AdObject> list = new List<AdObject>();
+            truncated = false;
             string filter = BuildFilter(kind, keyword);
 
             using (DirectorySearcher searcher = CreateSearcher(baseDn))
@@ -242,6 +255,11 @@ namespace ADConsole.Services
 
                 foreach (SearchResult r in searcher.FindAll())
                 {
+                    if (list.Count >= MaxSearchResults)
+                    {
+                        truncated = true;
+                        break;
+                    }
                     AdObject o = FromSearchResult(r, kind);
                     if (o != null) list.Add(o);
                 }
@@ -292,8 +310,7 @@ namespace ADConsole.Services
                 p.AddRange(new string[] {
                     "sAMAccountName","userPrincipalName","mail","department","title","telephoneNumber",
                     "physicalDeliveryOfficeName","userAccountControl","accountExpires","lastLogonTimestamp",
-                    "pwdLastSet","lockoutTime","badPasswordTime","pwdAttributes","msDS-UserPasswordExpiryTimeComputed",
-                    "userAccountControl" });
+                    "pwdLastSet","lockoutTime","badPasswordTime","msDS-UserPasswordExpiryTimeComputed" });
             }
             else if (kind == AdKind.Group)
             {
@@ -583,8 +600,37 @@ namespace ADConsole.Services
             }
         }
 
-        /// <summary>删除对象（递归删除其子对象）</summary>
+        /// <summary>删除叶子对象（用户/计算机/组等，不含子对象）</summary>
         public void DeleteObject(string dn)
+        {
+            try
+            {
+                using (DirectoryEntry e = Bind(dn))
+                {
+                    using (DirectoryEntry parent = e.Parent)
+                    {
+                        if (parent == null)
+                            throw new InvalidOperationException("无法定位对象的父容器，已取消删除。");
+                        parent.Children.Remove(e);
+                    }
+                }
+            }
+            catch (System.Runtime.InteropServices.COMException ex)
+            {
+                uint hr = unchecked((uint)ex.ErrorCode);
+                if (hr == 0x80072023 || hr == 0x80070005)
+                {
+                    throw new InvalidOperationException(
+                        "删除被拒绝（拒绝访问）。常见原因：\n" +
+                        "1) 当前账户对该对象没有删除权限；\n" +
+                        "2) 对象启用了「防止意外删除」保护，需要先在 AD 管理工具里清除该保护。", ex);
+                }
+                throw;
+            }
+        }
+
+        /// <summary>递归删除对象及其全部子对象（仅用于明确要删整棵子树的场景）</summary>
+        public void DeleteTree(string dn)
         {
             using (DirectoryEntry e = Bind(dn))
             {
@@ -705,8 +751,15 @@ namespace ADConsole.Services
                 for (int i = 0; i < col.Count; i++)
                 {
                     string gdn = Convert.ToString(col[i]);
-                    AdObject g = GetByDn(gdn);
-                    if (g != null) list.Add(g);
+                    if (string.IsNullOrEmpty(gdn)) continue;
+
+                    // memberOf 只包含组，直接从 DN 解析名称，避免逐个组再查一次（N+1）
+                    AdObject g = new AdObject();
+                    g.Kind = AdKind.Group;
+                    g.DistinguishedName = gdn;
+                    g.Name = ExtractRdnValue(gdn);
+                    if (string.IsNullOrEmpty(g.Name)) g.Name = gdn;
+                    list.Add(g);
                 }
             }
             list.Sort(delegate(AdObject a, AdObject b) { return string.Compare(a.Name, b.Name, StringComparison.OrdinalIgnoreCase); });
@@ -738,6 +791,90 @@ namespace ADConsole.Services
             {
             }
             return null;
+        }
+
+        /// <summary>按 sAMAccountName 查找组（如 Domain Admins，名称不随系统语言变化）</summary>
+        public string FindGroupDnBySam(string sam)
+        {
+            if (string.IsNullOrEmpty(sam)) return null;
+            try
+            {
+                using (DirectorySearcher s = CreateSearcher(_rootDn))
+                {
+                    s.Filter = "(&(objectCategory=group)(sAMAccountName=" + EscapeLdap(sam) + "))";
+                    s.SearchScope = SearchScope.Subtree;
+                    s.SizeLimit = 1;
+                    s.PropertiesToLoad.Clear();
+                    s.PropertiesToLoad.Add("distinguishedName");
+                    SearchResult r = s.FindOne();
+                    if (r != null && r.Properties["distinguishedName"].Count > 0)
+                    {
+                        return Convert.ToString(r.Properties["distinguishedName"][0]);
+                    }
+                }
+            }
+            catch
+            {
+            }
+            return null;
+        }
+
+        /// <summary>对象是否直接属于某个组</summary>
+        public bool IsInGroup(string objectDn, string groupDn)
+        {
+            if (string.IsNullOrEmpty(objectDn) || string.IsNullOrEmpty(groupDn)) return false;
+            try
+            {
+                using (DirectoryEntry e = Bind(objectDn))
+                {
+                    e.RefreshCache(new string[] { "memberOf" });
+                    foreach (object v in e.Properties["memberOf"])
+                    {
+                        if (string.Equals(Convert.ToString(v), groupDn, StringComparison.OrdinalIgnoreCase))
+                            return true;
+                    }
+                }
+            }
+            catch
+            {
+            }
+            return false;
+        }
+
+        /// <summary>
+        /// 统计已启用的 Domain Admins 成员数（含组等无法判断的对象，保守计入）。
+        /// 查不到时返回 -1，由调用方决定是否阻断。
+        /// </summary>
+        public int CountEnabledDomainAdmins()
+        {
+            string groupDn = FindGroupDnBySam("Domain Admins");
+            if (string.IsNullOrEmpty(groupDn)) return -1;
+
+            int count = 0;
+            using (DirectoryEntry g = Bind(groupDn))
+            {
+                g.RefreshCache(new string[] { "member" });
+                foreach (object m in g.Properties["member"])
+                {
+                    string dn = Convert.ToString(m);
+                    if (string.IsNullOrEmpty(dn)) continue;
+                    try
+                    {
+                        using (DirectoryEntry e = Bind(dn))
+                        {
+                            object uac = e.Properties["userAccountControl"].Value;
+                            // 组没有 userAccountControl，保守计入
+                            if (uac == null) { count++; continue; }
+                            if ((Convert.ToInt32(uac) & 0x2) == 0) count++; // 已启用
+                        }
+                    }
+                    catch
+                    {
+                        count++; // 读不到时保守计入，避免误判“只剩一个”
+                    }
+                }
+            }
+            return count;
         }
 
         /// <summary>按 DN 取单个对象（属性面板 / 成员解析用）</summary>
@@ -823,45 +960,66 @@ namespace ADConsole.Services
 
         // ---------------- 域信息 ----------------
 
-        /// <summary>域概览（对象计数）</summary>
+        /// <summary>域概览（对象计数）：一次 OR 查询代替四次全子树扫描</summary>
         public Dictionary<string, int> GetOverview()
         {
             Dictionary<string, int> d = new Dictionary<string, int>();
-            d["用户"] = Count("(objectCategory=person)(objectClass=user)(!(objectClass=computer))");
-            d["组"] = Count("(objectCategory=group)");
-            d["计算机"] = Count("(objectCategory=computer)");
-            d["OU"] = Count("(objectCategory=organizationalUnit)");
-            d["域功能级别"] = 0;
-            return d;
-        }
+            int users = 0, groups = 0, computers = 0, ous = 0;
 
-        private int Count(string filter)
-        {
             using (DirectorySearcher s = CreateSearcher(_rootDn))
             {
-                s.Filter = filter;
+                // 各分支互斥，按 objectCategory 即可准确归类
+                s.Filter = "(|(&(objectCategory=person)(objectClass=user)(!(objectClass=computer)))" +
+                           "(objectCategory=group)(objectCategory=computer)(objectCategory=organizationalUnit))";
                 s.SearchScope = SearchScope.Subtree;
-                s.PropertiesToLoad.Add("distinguishedName");
-                return s.FindAll().Count;
+                s.PropertiesToLoad.Add("objectCategory");
+
+                foreach (SearchResult r in s.FindAll())
+                {
+                    string cat = GetStr(r, "objectCategory");
+                    if (cat.IndexOf("CN=Person,", StringComparison.OrdinalIgnoreCase) >= 0) users++;
+                    else if (cat.IndexOf("CN=Group,", StringComparison.OrdinalIgnoreCase) >= 0) groups++;
+                    else if (cat.IndexOf("CN=Computer,", StringComparison.OrdinalIgnoreCase) >= 0) computers++;
+                    else if (cat.IndexOf("CN=Organizational-Unit,", StringComparison.OrdinalIgnoreCase) >= 0) ous++;
+                }
             }
+
+            d["用户"] = users;
+            d["组"] = groups;
+            d["计算机"] = computers;
+            d["OU"] = ous;
+            return d;
         }
 
         /// <summary>域密码与锁定策略</summary>
         public List<InfoRow> GetDomainPolicy()
         {
             List<InfoRow> rows = new List<InfoRow>();
-            using (DirectoryEntry d = Bind(_rootDn))
+
+            // 用 Base 级搜索读取域根对象的策略属性。
+            // 不再用 DirectoryEntry 的缓存刷新接口：只要请求的属性名不在架构里
+            // （例如密码历史数、功能级别写错名字），ADSI 会整体失败并报「该目录服务不可用」。
+            using (DirectorySearcher s = CreateSearcher(_rootDn))
             {
-                d.RefreshCache(new string[] {
-                    "maxPwdAge","minPwdLength","pwdHistoryCount","minPwdAge",
-                    "lockoutThreshold","lockoutDuration","lockOutObservationWindow",
-                    "msDS-Behavior-Version","dcFunctionality" });
+                s.Filter = "(objectClass=*)";
+                s.SearchScope = SearchScope.Base;
+                s.PropertiesToLoad.AddRange(new string[] {
+                    "maxPwdAge", "minPwdAge", "minPwdLength", "pwdHistoryLength",
+                    "lockoutThreshold", "lockoutDuration", "lockOutObservationWindow",
+                    "msDS-Behavior-Version", "domainFunctionality", "forestFunctionality" });
+
+                SearchResult r = s.FindOne();
+                if (r == null)
+                {
+                    rows.Add(new InfoRow { Key = "提示", Value = "未能读取域根对象，当前账户可能缺少读取权限。" });
+                    return rows;
+                }
 
                 rows.Add(new InfoRow { Key = "域", Value = _domainDns, IsSection = false });
                 rows.Add(new InfoRow { Key = "域根 DN", Value = _rootDn, IsSection = false });
                 rows.Add(new InfoRow { Key = "PDC / 首选域控", Value = _pdcHost, IsSection = false });
 
-                long maxAge = GetLongProp(d, "maxPwdAge");
+                long maxAge = GetResultLong(r, "maxPwdAge");
                 rows.Add(new InfoRow
                 {
                     Key = "密码最长使用期限",
@@ -872,49 +1030,83 @@ namespace ADConsole.Services
                 rows.Add(new InfoRow
                 {
                     Key = "密码最短使用期限",
-                    Value = TimeSpan.FromTicks(-GetLongProp(d, "minPwdAge")).Days + " 天",
+                    Value = TimeSpan.FromTicks(-GetResultLong(r, "minPwdAge")).Days + " 天",
                     IsSection = false
                 });
 
-                rows.Add(new InfoRow { Key = "密码最小长度", Value = GetIntProp(d, "minPwdLength") + " 位", IsSection = false });
-                rows.Add(new InfoRow { Key = "密码历史记录数", Value = GetIntProp(d, "pwdHistoryCount") + " 个", IsSection = false });
+                rows.Add(new InfoRow { Key = "密码最小长度", Value = GetResultInt(r, "minPwdLength") + " 位", IsSection = false });
+                rows.Add(new InfoRow { Key = "密码历史记录数", Value = GetResultInt(r, "pwdHistoryLength") + " 个", IsSection = false });
 
-                int threshold = GetIntProp(d, "lockoutThreshold");
+                int threshold = GetResultInt(r, "lockoutThreshold");
                 rows.Add(new InfoRow { Key = "账户锁定阈值", Value = threshold == 0 ? "不锁定" : (threshold + " 次"), IsSection = false });
                 if (threshold > 0)
                 {
                     rows.Add(new InfoRow
                     {
                         Key = "账户锁定时长",
-                        Value = TimeSpan.FromTicks(-GetLongProp(d, "lockoutDuration")).Minutes + " 分钟",
+                        Value = TimeSpan.FromTicks(-GetResultLong(r, "lockoutDuration")).Minutes + " 分钟",
                         IsSection = false
                     });
                     rows.Add(new InfoRow
                     {
                         Key = "锁定观察窗口",
-                        Value = TimeSpan.FromTicks(-GetLongProp(d, "lockOutObservationWindow")).Minutes + " 分钟",
+                        Value = TimeSpan.FromTicks(-GetResultLong(r, "lockOutObservationWindow")).Minutes + " 分钟",
                         IsSection = false
                     });
                 }
 
-                rows.Add(new InfoRow { Key = "域功能级别", Value = GetIntProp(d, "msDS-Behavior-Version").ToString(), IsSection = false });
+                int behavior = GetResultInt(r, "msDS-Behavior-Version");
+                rows.Add(new InfoRow
+                {
+                    Key = "域功能级别",
+                    Value = FunctionalLevelName(behavior),
+                    IsSection = false
+                });
+                int forestFn = GetResultInt(r, "forestFunctionality");
+                if (forestFn > 0)
+                {
+                    rows.Add(new InfoRow
+                    {
+                        Key = "林功能级别",
+                        Value = FunctionalLevelName(forestFn),
+                        IsSection = false
+                    });
+                }
             }
             return rows;
         }
 
-        private static long GetLongProp(DirectoryEntry e, string prop)
+        private static string FunctionalLevelName(int level)
         {
-            object v = e.Properties[prop].Value;
-            if (v == null) return 0;
-            try { return Convert.ToInt64(v); }
+            switch (level)
+            {
+                case 0: return "Windows 2000 本机模式";
+                case 1: return "Windows Server 2003 混合模式";
+                case 2: return "Windows Server 2003";
+                case 3: return "Windows Server 2008";
+                case 4: return "Windows Server 2008 R2";
+                case 5: return "Windows Server 2012";
+                case 6: return "Windows Server 2012 R2";
+                case 7: return "Windows Server 2016 及以上";
+                default: return level.ToString();
+            }
+        }
+
+        private static long GetResultLong(SearchResult r, string prop)
+        {
+            if (r == null) return 0;
+            ResultPropertyValueCollection c = r.Properties[prop];
+            if (c == null || c.Count == 0) return 0;
+            try { return Convert.ToInt64(c[0]); }
             catch { return 0; }
         }
 
-        private static int GetIntProp(DirectoryEntry e, string prop)
+        private static int GetResultInt(SearchResult r, string prop)
         {
-            object v = e.Properties[prop].Value;
-            if (v == null) return 0;
-            try { return Convert.ToInt32(v); }
+            if (r == null) return 0;
+            ResultPropertyValueCollection c = r.Properties[prop];
+            if (c == null || c.Count == 0) return 0;
+            try { return Convert.ToInt32(c[0]); }
             catch { return 0; }
         }
 
@@ -951,25 +1143,46 @@ namespace ADConsole.Services
             string configDn = _forestDn;
             string filter = "(&(objectClass=nTDSDSA)(options:1.2.840.113556.1.4.803:=1))";
 
-            using (DirectorySearcher s = CreateSearcher(configDn))
+            try
             {
-                s.Filter = filter;
-                s.SearchScope = SearchScope.Subtree;
-                s.PropertiesToLoad.AddRange(new string[] { "distinguishedName" });
-
-                foreach (SearchResult r in s.FindAll())
+                using (DirectorySearcher s = CreateSearcher(configDn))
                 {
-                    string ntdsDn = GetStr(r, "distinguishedName");
-                    // CN=NTDS Settings,CN=xxx,CN=Servers,CN=Site,...
-                    string parent = RemoveFirstRdn(ntdsDn);   // CN=xxx,...
-                    string server = RemoveFirstRdn(parent);   // CN=Servers,...
-                    // 其实 parent 才是 server DN，取其 CN
-                    string serverDn = parent;
-                    string name = ExtractRdnValue(serverDn);
-                    if (!string.IsNullOrEmpty(name)) gcs.Add(name);
+                    s.Filter = filter;
+                    s.SearchScope = SearchScope.Subtree;
+                    s.PropertiesToLoad.AddRange(new string[] { "distinguishedName" });
+
+                    foreach (SearchResult r in s.FindAll())
+                    {
+                        string ntdsDn = GetStr(r, "distinguishedName");
+                        // CN=NTDS Settings,CN=xxx,CN=Servers,CN=Site,...
+                        string parent = RemoveFirstRdn(ntdsDn);   // CN=xxx,...
+                        string serverDn = parent;
+                        string name = ExtractRdnValue(serverDn);
+                        if (!string.IsNullOrEmpty(name)) gcs.Add(name);
+                    }
                 }
+                return gcs;
             }
-            return gcs;
+            catch
+            {
+                // 部分环境禁止读取 Configuration 分区（或目标 DC 未持有该分区）。
+                // 仅在这种情况下退回本机域发现；域不匹配时不猜，直接返回空。
+                try
+                {
+                    Domain domain = Domain.GetCurrentDomain();
+                    if (string.Equals(domain.Name, _domainDns, StringComparison.OrdinalIgnoreCase))
+                    {
+                        foreach (DomainController dc in domain.DomainControllers)
+                        {
+                            if (dc.IsGlobalCatalog()) gcs.Add(dc.Name);
+                        }
+                    }
+                }
+                catch
+                {
+                }
+                return gcs;
+            }
         }
 
         private static string ExtractRdnValue(string dn)

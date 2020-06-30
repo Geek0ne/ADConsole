@@ -38,29 +38,65 @@ namespace ADConsole.Dialogs
 
             Content = root;
 
-            Load();
+            // 窗口显示后再逐页读取，避免“打开即卡死”
+            Loaded += delegate { LoadAsync(); };
         }
 
-        private void Load()
+        private async void LoadAsync()
+        {
+            _tabs.Items.Clear();
+
+            // 每个页签独立加载：某一项读取失败（例如无权限读 Configuration 分区）
+            // 只在该页显示失败原因，不影响其它页。
+            await AddTabAsync("域概览", delegate { return Safe("域概览", BuildOverview); });
+            await AddTabAsync("密码与锁定策略", delegate { return Safe("密码与锁定策略", BuildPolicy); });
+            await AddTabAsync("FSMO 角色", delegate { return Safe("FSMO 角色", BuildFsmo); });
+            await AddTabAsync("域控 (DC)", delegate { return Safe("域控 (DC)", BuildDcs); });
+        }
+
+        /// <summary>执行单个页签的构建；失败时返回一行可读的错误说明。</summary>
+        private List<InfoRow> Safe(string title, Func<List<InfoRow>> build)
         {
             try
             {
-                _tabs.Items.Clear();
-
-                // 概览
-                AddTab("域概览", BuildOverview());
-                AddTab("密码与锁定策略", BuildPolicy());
-                AddTab("FSMO 角色", BuildFsmo());
-                AddTab("域控 (DC)", BuildDcs());
+                return build();
             }
             catch (Exception ex)
             {
-                MessageBox.Show(this, "读取域信息失败：\n\n" + AdError.Describe(ex), "域信息",
-                    MessageBoxButton.OK, MessageBoxImage.Error);
+                List<InfoRow> rows = new List<InfoRow>();
+                rows.Add(new InfoRow
+                {
+                    Key = "读取失败：" + title,
+                    Value = AdError.Describe(ex) + "（HR=0x" + AdError.ErrorCode(ex).ToString("X8") + "）"
+                });
+                rows.Add(new InfoRow
+                {
+                    Key = "排查建议",
+                    Value = "确认当前账户对域控有读权限；若使用 IP 登录，可改用 PDC 域名重试。"
+                });
+                return rows;
             }
         }
 
-        private void AddTab(string header, List<InfoRow> rows)
+        /// <summary>先放“正在读取”占位，后台读完后替换成表格（不阻塞 UI）</summary>
+        private async System.Threading.Tasks.Task AddTabAsync(string header, Func<List<InfoRow>> build)
+        {
+            TabItem item = new TabItem();
+            item.Header = header;
+            item.Content = new TextBlock
+            {
+                Text = "正在读取…",
+                Margin = new Thickness(12),
+                Foreground = System.Windows.Media.Brushes.Gray
+            };
+            _tabs.Items.Add(item);
+
+            List<InfoRow> rows = await System.Threading.Tasks.Task.Run(build);
+
+            item.Content = MakeGrid(rows);
+        }
+
+        private DataGrid MakeGrid(List<InfoRow> rows)
         {
             DataGrid grid = new DataGrid
             {
@@ -83,11 +119,7 @@ namespace ADConsole.Dialogs
             grid.Columns.Add(c2);
 
             grid.ItemsSource = rows;
-
-            TabItem item = new TabItem();
-            item.Header = header;
-            item.Content = grid;
-            _tabs.Items.Add(item);
+            return grid;
         }
 
         private List<InfoRow> BuildOverview()

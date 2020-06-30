@@ -121,11 +121,14 @@
     <Compile Include="Services\CredentialStore.cs" />
     <Compile Include="Services\AdService.cs" />
     <Compile Include="Services\PermissionService.cs" />
+    <Compile Include="Services\AuditLog.cs" />
     <Compile Include="Services\CsvHelper.cs" />
     <Compile Include="Dialogs\PickItemsDialog.cs" />
     <Compile Include="Dialogs\UiHelper.cs" />
     <Compile Include="Dialogs\NewGroupDialog.cs" />
     <Compile Include="Dialogs\DomainInfoDialog.cs" />
+    <Compile Include="Dialogs\ConfirmDeleteDialog.cs" />
+    <Compile Include="Dialogs\AboutDialog.cs" />
     <Compile Include="Dialogs\NewUserDialog.xaml.cs">
       <DependentUpon>NewUserDialog.xaml</DependentUpon>
     </Compile>

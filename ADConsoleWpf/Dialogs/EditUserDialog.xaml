@@ -1,9 +1,10 @@
-<Window x:Class="ADConsole.Dialogs.EditUserDialog"
+﻿<Window x:Class="ADConsole.Dialogs.EditUserDialog"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         Icon="/app.ico"
         Title="编辑用户属性"
-        Height="432" Width="540"
+        Width="540" MinWidth="500"
+        SizeToContent="Height" MinHeight="430" MaxHeight="560"
         WindowStartupLocation="CenterOwner"
         ResizeMode="NoResize"
         ShowInTaskbar="False">
