@@ -33,6 +33,18 @@ namespace ADConsole
         {
             base.OnStartup(e);
 
+            // 全局异常兜底：先写日志，避免“闪退但没有任何线索”
+            DispatcherUnhandledException +=
+                delegate(object sender, System.Windows.Threading.DispatcherUnhandledExceptionEventArgs args)
+                {
+                    AppLog.Write("界面线程未处理异常", args.Exception);
+                };
+            AppDomain.CurrentDomain.UnhandledException +=
+                delegate(object sender, UnhandledExceptionEventArgs args)
+                {
+                    AppLog.Write("后台线程未处理异常", args.ExceptionObject as Exception);
+                };
+
             // 先用显式关闭模式，避免登录框关闭时整个应用提前退出
             ShutdownMode = ShutdownMode.OnExplicitShutdown;
 
@@ -55,6 +67,7 @@ namespace ADConsole
                 catch (Exception ex)
                 {
                     autoLoginError = "自动登录失败：" + ex.Message;
+                    AppLog.Write("自动登录校验失败", ex);
                     saved.Password = string.Empty;
                 }
             }

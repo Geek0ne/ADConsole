@@ -116,9 +116,10 @@ namespace ADConsole
                     System.DirectoryServices.ActiveDirectory.Domain.GetCurrentDomain();
                 return d.Name;
             }
-            catch
+            catch (Exception ex)
             {
-            }
+                ADConsole.Services.AppLog.Write("获取当前域名失败", ex);
+                }
             return Environment.UserDomainName;
         }
 

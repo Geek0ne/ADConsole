@@ -105,8 +105,9 @@ namespace ADConsole.Services
             {
                 if (File.Exists(FilePath)) File.Delete(FilePath);
             }
-            catch
+            catch (Exception ex)
             {
+                ADConsole.Services.AppLog.Write("删除凭据文件失败", ex);
             }
         }
     }

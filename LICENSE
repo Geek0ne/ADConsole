@@ -1,0 +1,44 @@
+ADConsole License (Non-Commercial, Attribution)
+ADConsole 许可证（非商业使用、需标注来源）
+
+Copyright (c) 2020 Geek0ne
+https://geek0ne.com
+
+本许可证适用于 ADConsole 项目（以下简称“本软件”）的源码与可执行程序。
+This license applies to the source code and binaries of the ADConsole project
+(the "Software").
+
+1. 允许的使用（非商业）
+   任何人可以免费使用、复制、修改和分发本软件及其源码，但仅限于非商业用途。
+   Permission is granted to use, copy, modify and distribute the Software for
+   NON-COMMERCIAL purposes only.
+
+2. 商业使用需授权
+   未经著作权人书面许可，不得将本软件（含修改后的版本）用于商业用途，
+   包括但不限于：销售、收费服务、作为商业产品的一部分分发、内部商业运营。
+   Commercial use requires prior written permission from the copyright holder.
+   Contact: https://geek0ne.com
+
+3. 二次开发与再分发须标注来源
+   发布修改版或衍生作品（无论开源与否）时，必须在显著位置注明：
+   - 项目名称：ADConsole
+   - 原作者：Geek0ne
+   - 原始地址：https://github.com/Geek0ne/ADConsole
+   - 本项目地址：https://geek0ne.com
+   Any modified version or derivative work must clearly credit the original:
+   ADConsole by Geek0ne, https://github.com/Geek0ne/ADConsole
+
+4. 保留声明
+   本许可证与上述版权声明必须随本软件的所有副本或重要部分一起保留。
+   The above copyright notice and this permission notice shall be included in
+   all copies or substantial portions of the Software.
+
+5. 无担保
+   本软件按“现状”提供，不附带任何明示或暗示的担保，包括但不限于适销性、
+   特定用途适用性和不侵权的担保。作者不对任何索赔、损害或其它责任负责。
+   THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+   IMPLIED. IN NO EVENT SHALL THE AUTHORS BE LIABLE FOR ANY CLAIM, DAMAGES OR
+   OTHER LIABILITY.
+
+如需商业授权，请通过 https://geek0ne.com 联系作者。
+For commercial licensing, contact the author at https://geek0ne.com

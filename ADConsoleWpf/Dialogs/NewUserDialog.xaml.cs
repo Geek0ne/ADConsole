@@ -22,6 +22,12 @@ namespace ADConsole.Dialogs
         public string ResultDescription { get; private set; }
 
         public NewUserDialog(AdService svc, string defaultOuDn, string defaultOuTitle)
+            : this(svc, defaultOuDn, defaultOuTitle, null)
+        {
+        }
+
+        /// <summary>template 非空时作为“复制用户”的模板：预填资料属性，创建后再复制组成员</summary>
+        public NewUserDialog(AdService svc, string defaultOuDn, string defaultOuTitle, AdObject template)
         {
             InitializeComponent();
             _svc = svc;
@@ -41,7 +47,22 @@ namespace ADConsole.Dialogs
             }
             if (OuCombo.SelectedIndex < 0 && OuCombo.Items.Count > 0) OuCombo.SelectedIndex = 0;
 
-            SamBox.Focus();
+            if (template != null)
+            {
+                Title = "复制用户 - 以「" + template.DisplayNameOrName + "」为模板";
+                DeptBox.Text = template.Department ?? "";
+                TitleBox.Text = template.Title ?? "";
+                EmailBox.Text = template.Email ?? "";
+                PhoneBox.Text = template.Phone ?? "";
+                DescBox.Text = template.Description ?? "";
+                Hint.Foreground = System.Windows.Media.Brushes.Gray;
+                Hint.Text = "将复制模板用户的资料属性和直接所属组；请填写新的姓名与登录名。";
+                NameBox.Focus();
+            }
+            else
+            {
+                SamBox.Focus();
+            }
         }
 
         private void AddOuItems(OuTreeNode node, int depth)
