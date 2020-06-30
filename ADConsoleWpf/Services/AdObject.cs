@@ -207,25 +207,25 @@ namespace ADConsole.Services
     /// <summary>AD 异常的友好描述</summary>
     public static class AdError
     {
+        /// <summary>取异常的 HRESULT，便于界面显示诊断码</summary>
+        public static uint ErrorCode(Exception ex)
+        {
+            if (ex == null) return 0;
+            System.Runtime.InteropServices.COMException com =
+                ex as System.Runtime.InteropServices.COMException;
+            if (com != null) return unchecked((uint)com.ErrorCode);
+            try { return unchecked((uint)System.Runtime.InteropServices.Marshal.GetHRForException(ex)); }
+            catch { return 0; }
+        }
+
         /// <summary>把 ADSI/COM 异常翻译成中文提示</summary>
         public static string Describe(Exception ex)
         {
             if (ex == null) return "未知错误";
 
-            int hr = 0;
-            System.Runtime.InteropServices.COMException com =
-                ex as System.Runtime.InteropServices.COMException;
-            if (com != null)
-            {
-                hr = com.ErrorCode;
-            }
-            else
-            {
-                try { hr = System.Runtime.InteropServices.Marshal.GetHRForException(ex); }
-                catch { hr = 0; }
-            }
+            uint hr = ErrorCode(ex);
 
-            switch ((uint)hr)
+            switch (hr)
             {
                 case 0x80072023: return "拒绝访问：当前账户没有该对象的写入权限（需要域管理员或相应委派权限）。";
                 case 0x80070005: return "拒绝访问：操作被安全策略阻止。";
@@ -235,7 +235,8 @@ namespace ADConsole.Services
                 case 0x8007200D: return "对象不存在：目标 DN 已失效或被删除。";
                 case 0x8007200E: return "命名冲突：同名对象已存在于该容器中。";
                 case 0x80072020: return "并发操作冲突：请稍后重试。";
-                case 0x8007200A: return "无效的命名语法：DN 格式不正确。";
+                case 0x8007200A: return "属性或值不存在：请求的属性名无效，或填写的值不符合 AD 架构要求。";
+                case 0x8007203A: return "域控不可用：目标服务器未响应，或该服务器不持有要读取的分区。可尝试改用 PDC 域名重新登录。";
                 case 0x80070035: return "找不到网络路径：无法联系域控。";
                 case 0x8007054C: return "登录名不可用：该 sAMAccountName 已被占用或含非法字符。";
             }
