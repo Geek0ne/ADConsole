@@ -13,6 +13,7 @@ namespace ADConsole.Dialogs
         private readonly AdService _svc;
         private readonly bool _canWrite;
         private List<PasswordExpiryRow> _rows = new List<PasswordExpiryRow>();
+        private bool _querying;
 
         public PasswordExpiryDialog(AdService svc, bool canWrite)
         {
@@ -20,11 +21,14 @@ namespace ADConsole.Dialogs
             _svc = svc;
             _canWrite = canWrite;
 
-            Query_Click(null, null);
+            // 窗口显示后再查询，避免“打开即卡死”
+            Loaded += delegate { Query_Click(null, null); };
         }
 
-        private void Query_Click(object sender, RoutedEventArgs e)
+        private async void Query_Click(object sender, RoutedEventArgs e)
         {
+            if (_querying) return;
+
             int days;
             if (!int.TryParse(DaysBox.Text.Trim(), out days) || days < 1 || days > 365)
             {
@@ -36,6 +40,7 @@ namespace ADConsole.Dialogs
             bool includeExpired = IncludeExpiredBox.IsChecked == true;
             bool includeNever = IncludeNeverBox.IsChecked == true;
 
+            _querying = true;
             QueryBtn.IsEnabled = false;
             try
             {
@@ -43,7 +48,10 @@ namespace ADConsole.Dialogs
                 Hint.Text = "正在查询…";
                 Mouse.OverrideCursor = System.Windows.Input.Cursors.Wait;
 
-                _rows = _svc.GetPasswordExpiry(days, includeExpired, includeNever);
+                _rows = await System.Threading.Tasks.Task.Run(delegate
+                {
+                    return _svc.GetPasswordExpiry(days, includeExpired, includeNever);
+                });
                 ListGrid.ItemsSource = _rows;
 
                 int expired = 0, soon = 0, never = 0, nopwd = 0;
@@ -69,6 +77,7 @@ namespace ADConsole.Dialogs
             }
             finally
             {
+                _querying = false;
                 Mouse.OverrideCursor = null;
                 QueryBtn.IsEnabled = true;
             }

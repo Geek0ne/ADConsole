@@ -3,7 +3,8 @@
         Icon="/app.ico"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         Title="新建域用户"
-        Height="520" Width="560"
+        Width="560" MinWidth="520"
+        SizeToContent="Height" MinHeight="520" MaxHeight="660"
         WindowStartupLocation="CenterOwner"
         ResizeMode="NoResize"
         ShowInTaskbar="False">

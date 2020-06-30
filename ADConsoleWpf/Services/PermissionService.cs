@@ -15,15 +15,19 @@ namespace ADConsole.Services
     /// </summary>
     public static class PermissionService
     {
-        // 域内高权限组的 RID（不按名称匹配，避免中文/英文系统差异）
-        private static readonly string[] AdminRids = new string[]
+        /// <summary>
+        /// 判断 SID 是否属于真正的全权管理员组。
+        /// 只认 Domain Admins(-512) 与 Enterprise Admins(-519)：
+        /// 架构管理员(-518) 不管理用户对象，账户操作员(-548) 管不了管理员，
+        /// BUILTIN\Administrators(-544) 在成员机上只是本机管理员。
+        /// 其余账户一律按目标对象的 ACL 实际判断。
+        /// </summary>
+        public static bool IsHighPrivilegeSid(string sid)
         {
-            "-512", // Domain Admins
-            "-519", // Enterprise Admins
-            "-518", // Schema Admins
-            "-548", // Account Operators
-            "-544"  // BUILTIN\Administrators（在域上下文中）
-        };
+            if (string.IsNullOrEmpty(sid)) return false;
+            return sid.EndsWith("-512", StringComparison.OrdinalIgnoreCase) ||
+                   sid.EndsWith("-519", StringComparison.OrdinalIgnoreCase);
+        }
 
         /// <summary>校验域账号密码是否有效</summary>
         public static bool ValidateCredential(string domain, string user, string password)
@@ -80,8 +84,12 @@ namespace ADConsole.Services
             return GetLevel(domainDn, tokenSids, null, null, null);
         }
 
-        /// <summary>查询写权限（指定 DC 与登录凭据，避免自动发现 DC 和误用当前 Windows 账户）</summary>
-        public static PermissionLevel GetLevel(string domainDn, HashSet<string> tokenSids,
+        /// <summary>
+        /// 判断账户对某个 DN（OU/对象）的有效权限等级。
+        /// 直接读取该对象自身的 DACL（AD 已把父级继承 ACE 合并进来），
+        /// 因此委派在子 OU 上的权限也能被正确识别。
+        /// </summary>
+        public static PermissionLevel GetLevel(string targetDn, HashSet<string> tokenSids,
             string server, string userName, string password)
         {
             try
@@ -91,20 +99,14 @@ namespace ADConsole.Services
                     return PermissionLevel.ReadOnly;
                 }
 
-                // 是否命中高权限组
+                // 是否命中真正的高权限组
                 foreach (string sid in tokenSids)
                 {
-                    foreach (string rid in AdminRids)
-                    {
-                        if (sid.EndsWith(rid, StringComparison.OrdinalIgnoreCase))
-                        {
-                            return PermissionLevel.DomainAdmin;
-                        }
-                    }
+                    if (IsHighPrivilegeSid(sid)) return PermissionLevel.DomainAdmin;
                 }
 
-                // 否则看域根上是否有委派写权限（最常用的委派入口）
-                if (HasWriteAce(domainDn, tokenSids, server, userName, password))
+                // 否则看目标对象（及其继承 ACE）上是否有写权限
+                if (HasWriteAce(targetDn, tokenSids, server, userName, password))
                 {
                     return PermissionLevel.Delegated;
                 }
@@ -193,6 +195,25 @@ namespace ADConsole.Services
             return HasWriteAce(dn, tokenSids, null, null, null);
         }
 
+        /// <summary>该访问权限是否包含“可以写/改”的位（用于门禁判断）</summary>
+        public static bool IsWriteRight(ActiveDirectoryRights rights)
+        {
+            // 只比对具体的写权限位。
+            // 不直接比对 GenericAll / GenericWrite：它们本身是多个位的组合值
+            // （包含 ReadControl 等读位），按位与会把纯读权限误判成可写。
+            // GenericAll / GenericWrite 已包含 WriteProperty / WriteDacl / Delete 等，
+            // 因此会被下面的掩码覆盖。
+            // ExtendedRight 计入：重置密码等写操作是通过控制访问权限委派的。
+            return (rights & (ActiveDirectoryRights.CreateChild |
+                              ActiveDirectoryRights.DeleteChild |
+                              ActiveDirectoryRights.DeleteTree |
+                              ActiveDirectoryRights.Delete |
+                              ActiveDirectoryRights.WriteProperty |
+                              ActiveDirectoryRights.WriteDacl |
+                              ActiveDirectoryRights.WriteOwner |
+                              ActiveDirectoryRights.ExtendedRight)) != 0;
+        }
+
         private static bool HasWriteAce(string dn, HashSet<string> tokenSids,
             string server, string userName, string password)
         {
@@ -207,6 +228,7 @@ namespace ADConsole.Services
                 AuthorizationRuleCollection rules =
                     sec.GetAccessRules(true, true, typeof(SecurityIdentifier));
 
+                bool allowed = false;
                 foreach (AuthorizationRule rule in rules)
                 {
                     ActiveDirectoryAccessRule ace = rule as ActiveDirectoryAccessRule;
@@ -216,21 +238,15 @@ namespace ADConsole.Services
                     if (sid == null) continue;
 
                     if (!tokenSids.Contains(sid.Value)) continue;
+                    if (!IsWriteRight(ace.ActiveDirectoryRights)) continue;
 
-                    ActiveDirectoryRights r = ace.ActiveDirectoryRights;
-                    if ((r & (ActiveDirectoryRights.CreateChild |
-                              ActiveDirectoryRights.DeleteChild |
-                              ActiveDirectoryRights.WriteProperty |
-                              ActiveDirectoryRights.WriteDacl |
-                              ActiveDirectoryRights.WriteOwner |
-                              ActiveDirectoryRights.GenericAll |
-                              ActiveDirectoryRights.GenericWrite)) != 0)
-                    {
-                        return true;
-                    }
+                    // 显式/继承的拒绝优先于允许
+                    if (ace.AccessControlType == AccessControlType.Deny) return false;
+
+                    allowed = true;
                 }
+                return allowed;
             }
-            return false;
         }
 
         /// <summary>权限等级的中文描述</summary>

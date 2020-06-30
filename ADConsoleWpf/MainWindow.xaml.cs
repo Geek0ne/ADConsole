@@ -46,8 +46,12 @@ namespace ADConsole
         private readonly AdService _svc = new AdService();
         private readonly MainViewModel _vm = new MainViewModel();
 
-        private PermissionLevel _level = PermissionLevel.ReadOnly;
+        private PermissionLevel _level = PermissionLevel.ReadOnly;           // 登录时的基准权限
+        private PermissionLevel _effectiveLevel = PermissionLevel.ReadOnly;  // 当前选中对象的有效权限
         private HashSet<string> _tokenSids;
+        private readonly Dictionary<string, PermissionLevel> _permCache =
+            new Dictionary<string, PermissionLevel>(StringComparer.OrdinalIgnoreCase);
+        private int _permSeq;
         private OuTreeNode _treeRoot;
         private OuTreeNode _currentNode;
         private AdKind _mode = AdKind.User;
@@ -159,8 +163,8 @@ namespace ADConsole
 
             _tokenSids = sids ?? new HashSet<string>(StringComparer.OrdinalIgnoreCase);
             _level = level;
-            _vm.CanWrite = (_level != PermissionLevel.ReadOnly);
-            UpdatePermBadge();
+            _permCache[_svc.RootDn] = level;
+            ApplyWriteGate(level);
 
             if (tree != null)
             {
@@ -183,15 +187,68 @@ namespace ADConsole
             }
         }
 
+        /// <summary>
+        /// 按当前选中的对象重算写权限。
+        /// 域管理员直接放行；其余账户读取该对象自身的 DACL（AD 已合并父级继承 ACE），
+        /// 因此委派在某个 OU 上的管理员只有选中该 OU 时才获得写权限。
+        /// 结果按 DN 缓存，重复切换不重复查询。
+        /// </summary>
+        private async void RefreshWriteGate(string dn)
+        {
+            int seq = ++_permSeq;
+
+            if (_level == PermissionLevel.DomainAdmin)
+            {
+                ApplyWriteGate(PermissionLevel.DomainAdmin);
+                return;
+            }
+            if (string.IsNullOrEmpty(dn))
+            {
+                ApplyWriteGate(PermissionLevel.ReadOnly);
+                return;
+            }
+
+            PermissionLevel cached;
+            if (_permCache.TryGetValue(dn, out cached))
+            {
+                ApplyWriteGate(cached);
+                return;
+            }
+
+            HashSet<string> sids = _tokenSids;
+            string host = _svc.LdapHost;
+            string user = _svc.AuthUser;
+            string pwd = _svc.AuthPassword;
+            PermissionLevel result = PermissionLevel.ReadOnly;
+
+            await Task.Run(delegate
+            {
+                result = PermissionService.GetLevel(dn, sids, host, user, pwd);
+            });
+
+            // 期间用户又选了别的对象，丢弃过期结果
+            if (seq != _permSeq) return;
+            _permCache[dn] = result;
+            ApplyWriteGate(result);
+        }
+
+        private void ApplyWriteGate(PermissionLevel level)
+        {
+            _effectiveLevel = level;
+            _vm.CanWrite = (level != PermissionLevel.ReadOnly);
+            UpdatePermBadge();
+        }
+
         private void UpdatePermBadge()
         {
-            PermText.Text = PermissionService.ShortName(_level);
-            if (_level == PermissionLevel.DomainAdmin)
+            PermissionLevel level = _effectiveLevel;
+            PermText.Text = PermissionService.ShortName(level);
+            if (level == PermissionLevel.DomainAdmin)
             {
                 PermBadge.Background = new SolidColorBrush(Color.FromRgb(0xD4, 0xED, 0xDA));
                 PermText.Foreground = new SolidColorBrush(Color.FromRgb(0x15, 0x57, 0x24));
             }
-            else if (_level == PermissionLevel.Delegated)
+            else if (level == PermissionLevel.Delegated)
             {
                 PermBadge.Background = new SolidColorBrush(Color.FromRgb(0xFF, 0xF3, 0xCD));
                 PermText.Foreground = new SolidColorBrush(Color.FromRgb(0x85, 0x64, 0x04));
@@ -201,7 +258,7 @@ namespace ADConsole
                 PermBadge.Background = new SolidColorBrush(Color.FromRgb(0xE2, 0xE3, 0xE5));
                 PermText.Foreground = new SolidColorBrush(Color.FromRgb(0x38, 0x3D, 0x41));
             }
-            PermBadge.ToolTip = PermissionService.Describe(_level);
+            PermBadge.ToolTip = PermissionService.Describe(level) + "\n（按当前选中对象判定）";
         }
 
         // ---------------- 树 ----------------
@@ -286,6 +343,7 @@ namespace ADConsole
             if (node == null) return;
 
             _currentNode = node;
+            RefreshWriteGate(node.DistinguishedName);
             LoadObjects();
         }
 
@@ -301,16 +359,27 @@ namespace ADConsole
             bool recursive = RecursiveBox.IsChecked == true;
             int seq = ++_loadSeq;
 
+            SearchMode searchMode = SearchMode.Name;
+            if (SearchModeBox.SelectedIndex == 1) searchMode = SearchMode.Dn;
+            else if (SearchModeBox.SelectedIndex == 2) searchMode = SearchMode.LdapFilter;
+
+            if (searchMode == SearchMode.LdapFilter && kw.Length == 0)
+            {
+                SetStatus("请输入 LDAP 过滤器，例如 (&(objectClass=user)(cn=admin))");
+                return;
+            }
+
             SetStatus("正在查询 " + node.Title + " …");
             Mouse.OverrideCursor = Cursors.Wait;
 
             List<AdObject> list = null;
             Exception error = null;
+            bool truncated = false;
             try
             {
                 list = await Task.Run(delegate
                 {
-                    return _svc.SearchObjects(mode, node.DistinguishedName, kw, recursive);
+                    return _svc.SearchObjects(mode, node.DistinguishedName, kw, recursive, searchMode, out truncated);
                 });
             }
             catch (Exception ex)
@@ -318,10 +387,9 @@ namespace ADConsole
                 error = ex;
             }
 
-            // 期间用户又切换了节点/搜索条件，丢弃过期结果
-            if (seq != _loadSeq) return;
-
+            // 期间用户又切换了节点/搜索条件，丢弃过期结果（先复位光标，避免泄漏）
             Mouse.OverrideCursor = null;
+            if (seq != _loadSeq) return;
 
             if (error != null)
             {
@@ -338,7 +406,9 @@ namespace ADConsole
             MemberGrid.ItemsSource = null;
             MemberOfGrid.ItemsSource = null;
 
-            SetStatus("共 " + list.Count + " 个对象");
+            SetStatus(truncated
+                ? "结果过多，仅显示前 " + AdService.MaxSearchResults + " 个对象，请缩小搜索范围或取消勾选“包含子容器”"
+                : "共 " + list.Count + " 个对象");
         }
 
         private void SetMode(AdKind kind)
@@ -352,6 +422,14 @@ namespace ADConsole
         private AdObject Selected
         {
             get { return ObjectGrid.SelectedItem as AdObject; }
+        }
+
+        private void ObjectGrid_SelectionChanged(object sender, SelectionChangedEventArgs e)
+        {
+            AdObject o = Selected;
+            RefreshWriteGate(o != null
+                ? o.DistinguishedName
+                : (_currentNode == null ? null : _currentNode.DistinguishedName));
         }
 
         private void ObjectGrid_DoubleClick(object sender, MouseButtonEventArgs e)
@@ -476,10 +554,10 @@ namespace ADConsole
 
         // ---------------- 写操作门禁 ----------------
 
-        /// <summary>统一的写操作执行器：权限检查 + 错误提示</summary>
-        private bool RunWrite(string title, Action action)
+        /// <summary>统一的写操作执行器：权限检查 + 后台执行 + 错误提示</summary>
+        private async Task<bool> RunWriteAsync(string title, Action action)
         {
-            if (_level == PermissionLevel.ReadOnly)
+            if (_effectiveLevel == PermissionLevel.ReadOnly)
             {
                 MessageBox.Show(this,
                     "当前账户只有只读权限，无法执行「" + title + "」。\n\n" +
@@ -492,12 +570,21 @@ namespace ADConsole
             {
                 SetStatus("正在执行：" + title + " …");
                 Mouse.OverrideCursor = Cursors.Wait;
-                action();
+
+                // 审计目标：优先当前选中对象，其次当前 OU
+                string target = Selected != null
+                    ? Selected.DistinguishedName
+                    : (_currentNode == null ? null : _currentNode.DistinguishedName);
+
+                // AD 写操作放到后台线程，避免服务端超时时整个界面冻结
+                await Task.Run(action);
+                AuditLog.Write(_svc.AuthUser, title, target, true, null);
                 SetStatus(title + " 完成");
                 return true;
             }
             catch (Exception ex)
             {
+                AuditLog.Write(_svc.AuthUser, title, null, false, AdError.Describe(ex));
                 MessageBox.Show(this, title + " 失败：\n\n" + AdError.Describe(ex),
                     "AD 控制台", MessageBoxButton.OK, MessageBoxImage.Error);
                 SetStatus(title + " 失败");
@@ -613,13 +700,10 @@ namespace ADConsole
 
         private void Menu_About(object sender, RoutedEventArgs e)
         {
-            MessageBox.Show(this,
-                "AD 域控管理控制台\n\n" +
-                "技术：C# + WPF (.NET Framework 4.8) + System.DirectoryServices\n" +
-                "连接账户：" + _svc.AuthUser + "\n" +
-                "权限等级：" + PermissionService.Describe(_level) + "\n\n" +
-                "所有写操作均通过当前登录的域账户执行，权限由 AD 本身判定。",
-                "关于", MessageBoxButton.OK, MessageBoxImage.Information);
+            AboutDialog dlg = new AboutDialog(_svc.AuthUser,
+                PermissionService.Describe(_effectiveLevel));
+            dlg.Owner = this;
+            dlg.ShowDialog();
         }
 
         private void Menu_Search(object sender, RoutedEventArgs e)
@@ -634,7 +718,7 @@ namespace ADConsole
 
         // ---------------- 菜单：用户 ----------------
 
-        private void Menu_NewUser(object sender, RoutedEventArgs e)
+        private async void Menu_NewUser(object sender, RoutedEventArgs e)
         {
             if (_currentNode == null) return;
 
@@ -642,7 +726,7 @@ namespace ADConsole
             dlg.Owner = this;
             if (dlg.ShowDialog() != true) return;
 
-            RunWrite("新建用户", delegate
+            await RunWriteAsync("新建用户", delegate
             {
                 _svc.CreateUser(dlg.ResultOuDn, dlg.ResultName, dlg.ResultSam, dlg.ResultPassword,
                     dlg.ResultDepartment, dlg.ResultTitle, dlg.ResultEmail, dlg.ResultPhone,
@@ -651,7 +735,7 @@ namespace ADConsole
             LoadObjects();
         }
 
-        private void Menu_ResetPassword(object sender, RoutedEventArgs e)
+        private async void Menu_ResetPassword(object sender, RoutedEventArgs e)
         {
             AdObject o = Selected;
             if (o == null) { MessageBox.Show(this, "请先选择一个用户。", "重置密码",
@@ -663,7 +747,7 @@ namespace ADConsole
             dlg.Owner = this;
             if (dlg.ShowDialog() != true) return;
 
-            RunWrite("重置密码", delegate
+            await RunWriteAsync("重置密码", delegate
             {
                 _svc.SetPassword(o.DistinguishedName, dlg.ResultPassword);
                 if (dlg.ResultForceChange) _svc.ForceChangeAtLogon(o.DistinguishedName);
@@ -671,45 +755,86 @@ namespace ADConsole
             LoadObjects();
         }
 
-        private void Menu_Enable(object sender, RoutedEventArgs e)
+        private async void Menu_Enable(object sender, RoutedEventArgs e)
         {
             AdObject o = Selected;
             if (o == null || o.Kind != AdKind.User) { ShowSelectUser(); return; }
 
             if (!Confirm("确定要启用账户「" + o.DisplayNameOrName + "」吗？", "启用账号")) return;
-            RunWrite("启用账号", delegate { _svc.SetEnabled(o.DistinguishedName, true); });
+            await RunWriteAsync("启用账号", delegate { _svc.SetEnabled(o.DistinguishedName, true); });
             LoadObjects();
         }
 
-        private void Menu_Disable(object sender, RoutedEventArgs e)
+        private async void Menu_Disable(object sender, RoutedEventArgs e)
         {
             AdObject o = Selected;
             if (o == null || o.Kind != AdKind.User) { ShowSelectUser(); return; }
 
             if (!Confirm("确定要禁用账户「" + o.DisplayNameOrName + "」吗？\n禁用后该用户将无法登录域。", "禁用账号")) return;
-            RunWrite("禁用账号", delegate { _svc.SetEnabled(o.DistinguishedName, false); });
+            await RunWriteAsync("禁用账号", delegate { _svc.SetEnabled(o.DistinguishedName, false); });
             LoadObjects();
         }
 
-        private void Menu_Unlock(object sender, RoutedEventArgs e)
+        private async void Menu_Unlock(object sender, RoutedEventArgs e)
         {
             AdObject o = Selected;
             if (o == null || o.Kind != AdKind.User) { ShowSelectUser(); return; }
 
-            RunWrite("解锁账号", delegate { _svc.UnlockAccount(o.DistinguishedName); });
+            await RunWriteAsync("解锁账号", delegate { _svc.UnlockAccount(o.DistinguishedName); });
             LoadObjects();
         }
 
-        private void Menu_DeleteUser(object sender, RoutedEventArgs e)
+        private async void Menu_DeleteUser(object sender, RoutedEventArgs e)
         {
             AdObject o = Selected;
             if (o == null || o.Kind != AdKind.User) { ShowSelectUser(); return; }
 
-            if (!Confirm("此操作不可恢复！\n\n确定要删除用户「" + o.DisplayNameOrName +
-                         "」（" + o.SamAccountName + "）吗？", "删除用户")) return;
+            if (!AllowDelete(o)) return;
+            string expected = string.IsNullOrEmpty(o.SamAccountName) ? o.Name : o.SamAccountName;
+            if (!ConfirmDeleteDialog.Confirm(this, "删除用户",
+                    "此操作不可恢复！\n\n确定要删除用户「" + o.DisplayNameOrName + "」（" +
+                    o.SamAccountName + "）吗？", expected)) return;
 
-            RunWrite("删除用户", delegate { _svc.DeleteObject(o.DistinguishedName); });
+            await RunWriteAsync("删除用户", delegate { _svc.DeleteObject(o.DistinguishedName); });
             LoadObjects();
+        }
+
+        /// <summary>删除前的自我保护：不能删当前登录账户，也不能删最后一个启用的域管理员</summary>
+        private bool AllowDelete(AdObject o)
+        {
+            if (!string.IsNullOrEmpty(_loginSam) &&
+                string.Equals(o.SamAccountName, _loginSam, StringComparison.OrdinalIgnoreCase))
+            {
+                MessageBox.Show(this,
+                    "不能删除当前登录的账户「" + o.SamAccountName + "」。\n如需删除，请先用其它管理员账户登录。",
+                    "已阻止", MessageBoxButton.OK, MessageBoxImage.Warning);
+                return false;
+            }
+
+            if (o.Kind == AdKind.User)
+            {
+                try
+                {
+                    string adminsDn = _svc.FindGroupDnBySam("Domain Admins");
+                    if (!string.IsNullOrEmpty(adminsDn) && _svc.IsInGroup(o.DistinguishedName, adminsDn))
+                    {
+                        int n = _svc.CountEnabledDomainAdmins();
+                        if (n >= 0 && n <= 1)
+                        {
+                            MessageBox.Show(this,
+                                "「" + o.DisplayNameOrName + "」是最后一个启用的域管理员，不能删除。\n" +
+                                "请先把其它账户加入 Domain Admins 再重试。",
+                                "已阻止", MessageBoxButton.OK, MessageBoxImage.Warning);
+                            return false;
+                        }
+                    }
+                }
+                catch
+                {
+                    // 保护检查失败不阻断正常删除，最终仍由 AD 服务端校验权限
+                }
+            }
+            return true;
         }
 
         private void ShowSelectUser()
@@ -720,21 +845,21 @@ namespace ADConsole
 
         // ---------------- 菜单：组 ----------------
 
-        private void Menu_NewGroup(object sender, RoutedEventArgs e)
+        private async void Menu_NewGroup(object sender, RoutedEventArgs e)
         {
             if (_currentNode == null) return;
             NewGroupDialog dlg = new NewGroupDialog(_svc, _currentNode.DistinguishedName, _currentNode.Title);
             dlg.Owner = this;
             if (dlg.ShowDialog() != true) return;
 
-            RunWrite("新建组", delegate
+            await RunWriteAsync("新建组", delegate
             {
                 _svc.CreateGroup(dlg.ResultOuDn, dlg.ResultName, dlg.ResultSam, dlg.ResultDescription);
             });
             LoadObjects();
         }
 
-        private void Menu_AddMember(object sender, RoutedEventArgs e)
+        private async void Menu_AddMember(object sender, RoutedEventArgs e)
         {
             AdObject group = Selected;
             if (group == null || group.Kind != AdKind.Group)
@@ -748,7 +873,7 @@ namespace ADConsole
             if (picked == null || picked.Count == 0) return;
 
             int n = 0;
-            RunWrite("添加组成员", delegate
+            await RunWriteAsync("添加组成员", delegate
             {
                 foreach (AdObject u in picked)
                 {
@@ -761,7 +886,7 @@ namespace ADConsole
             LoadObjects();
         }
 
-        private void Menu_RemoveMember(object sender, RoutedEventArgs e)
+        private async void Menu_RemoveMember(object sender, RoutedEventArgs e)
         {
             AdObject group = Selected;
             if (group == null || group.Kind != AdKind.Group)
@@ -794,7 +919,7 @@ namespace ADConsole
             if (!Confirm("确定要从组中移除选中的 " + dlg.Picked.Count + " 个成员吗？", "移除成员")) return;
 
             int n = 0;
-            RunWrite("移除组成员", delegate
+            await RunWriteAsync("移除组成员", delegate
             {
                 foreach (AdObject m in dlg.Picked)
                 {
@@ -869,35 +994,36 @@ namespace ADConsole
 
         // ---------------- 菜单：计算机 ----------------
 
-        private void Menu_CompEnable(object sender, RoutedEventArgs e)
+        private async void Menu_CompEnable(object sender, RoutedEventArgs e)
         {
             AdObject o = Selected;
             if (o == null || o.Kind != AdKind.Computer) { ShowSelectComputer(); return; }
 
             if (!Confirm("确定要启用计算机「" + o.Name + "」吗？", "启用计算机")) return;
-            RunWrite("启用计算机", delegate { _svc.SetEnabled(o.DistinguishedName, true); });
+            await RunWriteAsync("启用计算机", delegate { _svc.SetEnabled(o.DistinguishedName, true); });
             LoadObjects();
         }
 
-        private void Menu_CompDisable(object sender, RoutedEventArgs e)
+        private async void Menu_CompDisable(object sender, RoutedEventArgs e)
         {
             AdObject o = Selected;
             if (o == null || o.Kind != AdKind.Computer) { ShowSelectComputer(); return; }
 
             if (!Confirm("确定要禁用计算机「" + o.Name + "」吗？\n禁用后该计算机将无法加入域认证。", "禁用计算机")) return;
-            RunWrite("禁用计算机", delegate { _svc.SetEnabled(o.DistinguishedName, false); });
+            await RunWriteAsync("禁用计算机", delegate { _svc.SetEnabled(o.DistinguishedName, false); });
             LoadObjects();
         }
 
-        private void Menu_CompDelete(object sender, RoutedEventArgs e)
+        private async void Menu_CompDelete(object sender, RoutedEventArgs e)
         {
             AdObject o = Selected;
             if (o == null || o.Kind != AdKind.Computer) { ShowSelectComputer(); return; }
 
-            if (!Confirm("此操作不可恢复！\n\n确定要删除计算机「" + o.Name + "」吗？\n" +
-                         "若该计算机仍在使用，请先在客户端执行 unjoin。", "删除计算机")) return;
+            if (!ConfirmDeleteDialog.Confirm(this, "删除计算机",
+                    "此操作不可恢复！\n\n确定要删除计算机「" + o.Name + "」吗？\n" +
+                    "若该计算机仍在使用，请先在客户端执行 unjoin。", o.Name)) return;
 
-            RunWrite("删除计算机", delegate { _svc.DeleteObject(o.DistinguishedName); });
+            await RunWriteAsync("删除计算机", delegate { _svc.DeleteObject(o.DistinguishedName); });
             LoadObjects();
         }
 
@@ -927,7 +1053,7 @@ namespace ADConsole
 
         private void Menu_PasswordExpiry(object sender, RoutedEventArgs e)
         {
-            PasswordExpiryDialog dlg = new PasswordExpiryDialog(_svc, _level != PermissionLevel.ReadOnly);
+            PasswordExpiryDialog dlg = new PasswordExpiryDialog(_svc, _effectiveLevel != PermissionLevel.ReadOnly);
             dlg.Owner = this;
             dlg.ShowDialog();
         }
@@ -950,6 +1076,21 @@ namespace ADConsole
             MenuItem mEdit = MakeMenuItem("编辑属性…", Menu_EditUser);
             mEdit.SetBinding(MenuItem.IsEnabledProperty, new System.Windows.Data.Binding("CanWrite"));
             _rowMenu.Items.Add(mEdit);
+
+            MenuItem mMove = MakeMenuItem("移动到 OU…", Menu_MoveObject);
+            mMove.SetBinding(MenuItem.IsEnabledProperty, new System.Windows.Data.Binding("CanWrite"));
+            _rowMenu.Items.Add(mMove);
+
+            MenuItem mRename = MakeMenuItem("重命名…", Menu_RenameObject);
+            mRename.SetBinding(MenuItem.IsEnabledProperty, new System.Windows.Data.Binding("CanWrite"));
+            _rowMenu.Items.Add(mRename);
+
+            MenuItem mCopy = MakeMenuItem("复制为新用户…", Menu_CopyUser);
+            mCopy.SetBinding(MenuItem.IsEnabledProperty, new System.Windows.Data.Binding("CanWrite"));
+            _rowMenu.Items.Add(mCopy);
+
+            _rowMenu.Items.Add(new Separator());
+            _rowMenu.Items.Add(MakeMenuItem("原始属性编辑器…", Menu_RawAttributes));
 
             _rowMenu.Items.Add(new Separator());
 
@@ -983,6 +1124,11 @@ namespace ADConsole
             _rowMenu.Items.Add(MakeMenuItem("刷新", Menu_Refresh));
 
             ObjectGrid.ContextMenu = _rowMenu;
+
+            // “所属组”列表：直接从用户侧把对象移出某个组
+            ContextMenu memberOfMenu = new ContextMenu();
+            memberOfMenu.Items.Add(MakeMenuItem("从该组中移除", Menu_RemoveFromGroup));
+            MemberOfGrid.ContextMenu = memberOfMenu;
         }
 
         private static MenuItem MakeMenuItem(string header, RoutedEventHandler handler)
@@ -999,7 +1145,134 @@ namespace ADConsole
             if (o != null) ShowDetails(o);
         }
 
-        private void Menu_EditUser(object sender, RoutedEventArgs e)
+        /// <summary>把选中对象移动到其它 OU / 容器</summary>
+        private async void Menu_MoveObject(object sender, RoutedEventArgs e)
+        {
+            AdObject o = Selected;
+            if (o == null)
+            {
+                MessageBox.Show(this, "请先在列表中选择一个对象。", "提示",
+                    MessageBoxButton.OK, MessageBoxImage.Information);
+                return;
+            }
+            if (_treeRoot == null)
+            {
+                MessageBox.Show(this, "目录树尚未加载完成，请稍后重试。", "提示",
+                    MessageBoxButton.OK, MessageBoxImage.Information);
+                return;
+            }
+
+            OuPickerDialog dlg = new OuPickerDialog(_treeRoot, AdService.RemoveFirstRdn(o.DistinguishedName));
+            dlg.Owner = this;
+            if (dlg.ShowDialog() != true || string.IsNullOrEmpty(dlg.SelectedDn)) return;
+
+            bool ok = await RunWriteAsync("移动对象", delegate
+            {
+                _svc.MoveObject(o.DistinguishedName, dlg.SelectedDn);
+            });
+            if (ok) LoadObjects();
+        }
+
+        /// <summary>重命名对象（只改 CN，不改登录名）</summary>
+        private async void Menu_RenameObject(object sender, RoutedEventArgs e)
+        {
+            AdObject o = Selected;
+            if (o == null)
+            {
+                MessageBox.Show(this, "请先在列表中选择一个对象。", "提示",
+                    MessageBoxButton.OK, MessageBoxImage.Information);
+                return;
+            }
+
+            string newName = InputDialog.Prompt(this, "重命名", "新名称（CN）：", o.Name,
+                "只修改对象名称（CN），不会修改登录名 sAMAccountName 或 UPN。");
+            if (string.IsNullOrEmpty(newName) || newName == o.Name) return;
+
+            bool ok = await RunWriteAsync("重命名对象", delegate
+            {
+                _svc.RenameObject(o.DistinguishedName, newName);
+            });
+            if (ok) LoadObjects();
+        }
+
+        /// <summary>以现有用户为模板创建新用户，并复制资料属性与组成员</summary>
+        private async void Menu_CopyUser(object sender, RoutedEventArgs e)
+        {
+            AdObject o = Selected;
+            if (o == null || o.Kind != AdKind.User) { ShowSelectUser(); return; }
+
+            NewUserDialog dlg = new NewUserDialog(_svc,
+                _currentNode == null ? _svc.RootDn : _currentNode.DistinguishedName,
+                _currentNode == null ? _svc.DomainDns : _currentNode.Title, o);
+            dlg.Owner = this;
+            if (dlg.ShowDialog() != true) return;
+
+            List<string> failedGroups = new List<string>();
+            bool ok = await RunWriteAsync("复制用户", delegate
+            {
+                _svc.CreateUser(dlg.ResultOuDn, dlg.ResultName, dlg.ResultSam, dlg.ResultPassword,
+                    dlg.ResultDepartment, dlg.ResultTitle, dlg.ResultEmail, dlg.ResultPhone,
+                    dlg.ResultDescription);
+
+                string newDn = _svc.FindUserDn(dlg.ResultSam);
+                if (newDn == null)
+                    throw new InvalidOperationException("用户已创建，但未能定位新对象，组关系未复制。");
+
+                failedGroups = _svc.CopyUserProfile(o.DistinguishedName, newDn);
+            });
+
+            if (!ok) return;
+
+            if (failedGroups.Count > 0)
+            {
+                MessageBox.Show(this, "用户已创建，但以下组复制失败：\n\n" +
+                    string.Join("\n", failedGroups.ToArray()), "复制用户",
+                    MessageBoxButton.OK, MessageBoxImage.Warning);
+            }
+            LoadObjects();
+        }
+
+        /// <summary>原始属性编辑器（只读账户也可查看，写操作在对话框内单独门禁）</summary>
+        private void Menu_RawAttributes(object sender, RoutedEventArgs e)
+        {
+            AdObject o = Selected;
+            if (o == null)
+            {
+                MessageBox.Show(this, "请先在列表中选择一个对象。", "提示",
+                    MessageBoxButton.OK, MessageBoxImage.Information);
+                return;
+            }
+
+            RawAttributeDialog dlg = new RawAttributeDialog(_svc, o,
+                _effectiveLevel != PermissionLevel.ReadOnly);
+            dlg.Owner = this;
+            dlg.ShowDialog();
+            LoadObjects();
+        }
+
+        /// <summary>从“所属组”列表把当前用户移出所选组</summary>
+        private async void Menu_RemoveFromGroup(object sender, RoutedEventArgs e)
+        {
+            AdObject user = Selected;
+            AdObject group = MemberOfGrid.SelectedItem as AdObject;
+            if (user == null || group == null)
+            {
+                MessageBox.Show(this, "请先在“所属组”列表中选择一个组。", "提示",
+                    MessageBoxButton.OK, MessageBoxImage.Information);
+                return;
+            }
+
+            if (!Confirm("确定要把「" + user.DisplayNameOrName + "」从组「" +
+                         group.Name + "」中移除吗？", "移除组成员")) return;
+
+            bool ok = await RunWriteAsync("从组移除成员", delegate
+            {
+                _svc.RemoveMember(group.DistinguishedName, user.DistinguishedName);
+            });
+            if (ok) ShowDetails(user);
+        }
+
+        private async void Menu_EditUser(object sender, RoutedEventArgs e)
         {
             AdObject o = Selected;
             if (o == null || o.Kind != AdKind.User) { ShowSelectUser(); return; }
@@ -1008,7 +1281,7 @@ namespace ADConsole
             dlg.Owner = this;
             if (dlg.ShowDialog() != true) return;   // 用户点「保存」才执行写操作
 
-            if (RunWrite("编辑用户属性", delegate
+            if (await RunWriteAsync("编辑用户属性", delegate
             {
                 _svc.UpdateUserAttributes(o.DistinguishedName, dlg.ResultDepartment, dlg.ResultTitle,
                     dlg.ResultEmail, dlg.ResultPhone, dlg.ResultDescription);
@@ -1022,6 +1295,17 @@ namespace ADConsole
         private void ObjectGrid_RightClick(object sender, MouseButtonEventArgs e)
         {
             // 右键时选中鼠标所在的行，符合使用习惯
+            DependencyObject src = e.OriginalSource as DependencyObject;
+            DataGridRow row = FindVisualParent<DataGridRow>(src);
+            if (row != null)
+            {
+                row.IsSelected = true;
+                row.Focus();
+            }
+        }
+
+        private void MemberOfGrid_RightClick(object sender, MouseButtonEventArgs e)
+        {
             DependencyObject src = e.OriginalSource as DependencyObject;
             DataGridRow row = FindVisualParent<DataGridRow>(src);
             if (row != null)

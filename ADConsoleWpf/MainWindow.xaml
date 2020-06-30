@@ -69,6 +69,12 @@
                 <TextBlock Text="搜索：" VerticalAlignment="Center" Margin="4,0,4,0"/>
                 <TextBox x:Name="SearchBox" Width="220" VerticalAlignment="Center"
                          KeyDown="SearchBox_KeyDown" ToolTip="输入关键字后按回车"/>
+                <ComboBox x:Name="SearchModeBox" Width="112" SelectedIndex="0" Margin="6,0,0,0"
+                          VerticalAlignment="Center" ToolTip="搜索方式：名称 / 完整 DN / LDAP 过滤器">
+                    <ComboBoxItem Content="名称"/>
+                    <ComboBoxItem Content="DN"/>
+                    <ComboBoxItem Content="LDAP 过滤器"/>
+                </ComboBox>
                 <Button Content="查询" Click="Menu_Search" Margin="6,0,0,0"/>
                 <Separator/>
                 <CheckBox x:Name="RecursiveBox" Content="递归搜索子容器" IsChecked="True"
@@ -143,11 +149,66 @@
                           HeadersVisibility="Column"
                           GridLinesVisibility="Horizontal"
                           MouseDoubleClick="ObjectGrid_DoubleClick"
+                           SelectionChanged="ObjectGrid_SelectionChanged"
                           MouseRightButtonUp="ObjectGrid_RightClick">
                     <DataGrid.Columns>
-                        <DataGridTextColumn Header="名称" Binding="{Binding DisplayNameOrName}" Width="200"/>
+                        <DataGridTemplateColumn Header="名称" Width="200">
+                            <DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate>
+                                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                        <!-- 统一风格的 Windows 图标（Segoe MDL2 Assets），按对象类型区分 -->
+                                        <TextBlock FontFamily="Segoe MDL2 Assets, Segoe UI Symbol"
+                                                   FontSize="14" Foreground="#FF4A4A4A"
+                                                   Margin="0,0,7,0" VerticalAlignment="Center">
+                                            <TextBlock.Style>
+                                                <Style TargetType="TextBlock">
+                                                    <Setter Property="Text" Value="&#xE8B7;"/>
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding Kind}" Value="User">
+                                                            <Setter Property="Text" Value="&#xE77B;"/>
+                                                        </DataTrigger>
+                                                        <DataTrigger Binding="{Binding Kind}" Value="Group">
+                                                            <Setter Property="Text" Value="&#xE716;"/>
+                                                        </DataTrigger>
+                                                        <DataTrigger Binding="{Binding Kind}" Value="Computer">
+                                                            <Setter Property="Text" Value="&#xE977;"/>
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </TextBlock.Style>
+                                        </TextBlock>
+                                        <TextBlock Text="{Binding DisplayNameOrName}" VerticalAlignment="Center"/>
+                                    </StackPanel>
+                                </DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
                         <DataGridTextColumn Header="登录名" Binding="{Binding SamAccountName}" Width="140"/>
-                        <DataGridTextColumn Header="状态" Binding="{Binding StatusText}" Width="80"/>
+                        <DataGridTemplateColumn Header="状态" Width="90">
+                            <DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate>
+                                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                        <Border x:Name="Warn" Width="12" Height="12" CornerRadius="6"
+                                                Background="#FFC62828" Margin="0,0,5,0" Visibility="Collapsed"
+                                                VerticalAlignment="Center">
+                                            <TextBlock Text="!" Foreground="White" FontSize="8" FontWeight="Bold"
+                                                       HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                        </Border>
+                                        <TextBlock x:Name="Status" Text="{Binding StatusText}" VerticalAlignment="Center"/>
+                                    </StackPanel>
+                                    <DataTemplate.Triggers>
+                                        <DataTrigger Binding="{Binding StatusText}" Value="已禁用">
+                                            <Setter TargetName="Warn" Property="Visibility" Value="Visible"/>
+                                            <Setter TargetName="Status" Property="Foreground" Value="#FFC62828"/>
+                                        </DataTrigger>
+                                        <DataTrigger Binding="{Binding StatusText}" Value="已锁定">
+                                            <Setter TargetName="Warn" Property="Visibility" Value="Visible"/>
+                                            <Setter TargetName="Warn" Property="Background" Value="#FFEF6C00"/>
+                                            <Setter TargetName="Status" Property="Foreground" Value="#FFEF6C00"/>
+                                        </DataTrigger>
+                                    </DataTemplate.Triggers>
+                                </DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
                         <DataGridTextColumn Header="部门/说明" Binding="{Binding Department}" Width="140"/>
                         <DataGridTextColumn Header="职位" Binding="{Binding Title}" Width="120"/>
                         <DataGridTextColumn Header="最后登录(近似)" Binding="{Binding LastLogonApprox, StringFormat=yyyy-MM-dd HH:mm}" Width="130"/>
@@ -183,7 +244,8 @@
                         </TabItem>
                         <TabItem Header="所属组">
                             <DataGrid x:Name="MemberOfGrid" AutoGenerateColumns="False" IsReadOnly="True"
-                                      HeadersVisibility="Column" GridLinesVisibility="Horizontal">
+                                      HeadersVisibility="Column" GridLinesVisibility="Horizontal"
+                                      MouseRightButtonUp="MemberOfGrid_RightClick">
                                 <DataGrid.Columns>
                                     <DataGridTextColumn Header="组名" Binding="{Binding Name}" Width="240"/>
                                     <DataGridTextColumn Header="Distinguished Name" Binding="{Binding DistinguishedName}" Width="*"/>
