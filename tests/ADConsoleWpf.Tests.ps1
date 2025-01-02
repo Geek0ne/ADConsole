@@ -828,6 +828,29 @@ $ciSrc = if (Test-Path $ciPath) { Get-Content $ciPath -Raw -Encoding UTF8 } else
 Assert-True "CI 执行构建"   ($ciSrc -match 'build\.cmd')
 Assert-True "CI 执行测试"   ($ciSrc -match 'ADConsoleWpf\.Tests\.ps1')
 
+# ---------------- 26. 诊断导出 ----------------
+Write-Host "`n=== 26. 诊断导出 ===" -ForegroundColor Cyan
+
+$diagSrc = Get-Content (Join-Path $uiRoot 'Services\DiagnosticsReport.cs') -Raw -Encoding UTF8
+Assert-True "存在诊断报告生成器"   ($diagSrc -match 'class DiagnosticsReport')
+Assert-True "诊断报告不含密码参数" ($diagSrc -notmatch 'Password')
+Assert-True "帮助菜单可导出诊断"   ($mwXamlSrc -match '导出诊断信息')
+
+$tmp = Join-Path $env:TEMP ('diag-' + [guid]::NewGuid().ToString('N') + '.txt')
+try {
+    Set-Content $tmp @('line1','line2','line3','line4','line5') -Encoding UTF8
+    $tail = [ADConsole.Services.DiagnosticsReport]::Tail($tmp, 2)
+    Assert-True "日志尾部只取最后 N 行" ($tail -match 'line4' -and $tail -match 'line5' -and $tail -notmatch 'line1')
+
+    $report = [ADConsole.Services.DiagnosticsReport]::Build('example.com','DC=example,DC=com','dc01.example.com','192.0.2.10','user1','只读',2)
+    Assert-True "诊断报告含版本"       ($report -match '程序版本')
+    Assert-True "诊断报告含连接信息"   ($report -match 'example\.com')
+    Assert-True "诊断报告标注日志路径" ($report -match 'app\.log')
+}
+finally {
+    if (Test-Path $tmp) { Remove-Item $tmp -Force }
+}
+
 # ---------------- 汇总 ----------------
 Write-Host "`n" + ('=' * 60) -ForegroundColor Cyan
 $total = $script:Pass + $script:Fail

@@ -125,6 +125,7 @@
     <Compile Include="Services\PermissionService.cs" />
     <Compile Include="Services\AuditLog.cs" />
     <Compile Include="Services\AppLog.cs" />
+    <Compile Include="Services\DiagnosticsReport.cs" />
     <Compile Include="Services\CsvHelper.cs" />
     <Compile Include="Dialogs\PickItemsDialog.cs" />
     <Compile Include="Dialogs\UiHelper.cs" />

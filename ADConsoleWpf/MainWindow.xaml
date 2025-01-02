@@ -57,6 +57,7 @@
                 <MenuItem Header="重新连接(_R)" Click="Menu_Reconnect"/>
             </MenuItem>
             <MenuItem Header="帮助(_H)">
+                <MenuItem Header="导出诊断信息(_E)..." Click="Menu_ExportDiagnostics"/>
                 <MenuItem Header="关于(_A)..." Click="Menu_About"/>
             </MenuItem>
         </Menu>

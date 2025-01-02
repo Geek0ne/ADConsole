@@ -699,6 +699,29 @@ namespace ADConsole
             }
         }
 
+        /// <summary>导出诊断信息（环境 + 最近日志，不含凭据）</summary>
+        private void Menu_ExportDiagnostics(object sender, RoutedEventArgs e)
+        {
+            SaveFileDialog dlg = new SaveFileDialog();
+            dlg.Filter = "文本文件 (*.txt)|*.txt";
+            dlg.FileName = "ADConsole-诊断信息-" + DateTime.Now.ToString("yyyyMMdd-HHmmss") + ".txt";
+            if (dlg.ShowDialog(this) != true) return;
+
+            try
+            {
+                string report = DiagnosticsReport.Build(_svc.DomainDns, _svc.RootDn, _svc.PdcHost,
+                    _svc.LdapHost, _svc.AuthUser, PermissionService.Describe(_effectiveLevel), 200);
+                File.WriteAllText(dlg.FileName, report, new UTF8Encoding(true));
+                MessageBox.Show(this, "诊断信息已导出：\n" + dlg.FileName, "导出诊断信息",
+                    MessageBoxButton.OK, MessageBoxImage.Information);
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(this, "导出失败：\n\n" + AdError.Describe(ex), "导出诊断信息",
+                    MessageBoxButton.OK, MessageBoxImage.Error);
+            }
+        }
+
         private void Menu_About(object sender, RoutedEventArgs e)
         {
             AboutDialog dlg = new AboutDialog(_svc.AuthUser,
