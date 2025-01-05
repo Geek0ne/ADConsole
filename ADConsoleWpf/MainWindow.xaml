@@ -67,6 +67,15 @@
             <ToolBar>
                 <Button Content="刷新" Click="Menu_Refresh" ToolTip="刷新当前容器 (F5)"/>
                 <Separator/>
+                <TextBlock Text="查看：" VerticalAlignment="Center" Margin="4,0,4,0"/>
+                <ComboBox x:Name="KindBox" Width="92" SelectedIndex="0" VerticalAlignment="Center"
+                          SelectionChanged="KindBox_SelectionChanged"
+                          ToolTip="切换列表显示的对象类型">
+                    <ComboBoxItem Content="用户"/>
+                    <ComboBoxItem Content="组"/>
+                    <ComboBoxItem Content="计算机"/>
+                </ComboBox>
+                <Separator/>
                 <TextBlock Text="搜索：" VerticalAlignment="Center" Margin="4,0,4,0"/>
                 <TextBox x:Name="SearchBox" Width="220" VerticalAlignment="Center"
                          KeyDown="SearchBox_KeyDown" ToolTip="输入关键字后按回车"/>

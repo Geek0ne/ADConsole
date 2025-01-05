@@ -721,6 +721,9 @@ Assert-True "名称列按对象类型换图标"  ($mwXamlSrc -match 'Binding="\{
 Assert-True "状态列使用模板列"        ($mwXamlSrc -match 'DataGridTemplateColumn Header="状态"')
 Assert-True "禁用状态有红色感叹号"    ($mwXamlSrc -match 'Value="已禁用"' -and $mwXamlSrc -match '#FFC62828')
 Assert-True "锁定状态有橙色标记"      ($mwXamlSrc -match 'Value="已锁定"' -and $mwXamlSrc -match '#FFEF6C00')
+Assert-True "工具栏可切换对象类型"    ($mwXamlSrc -match 'KindBox')
+Assert-True "提供组与计算机视图"      ($mwXamlSrc -match 'Content="组"' -and $mwXamlSrc -match 'Content="计算机"')
+Assert-True "切换类型触发重新加载"    ($mwSrc -match 'KindBox_SelectionChanged' -and $mwSrc -match 'SetMode\(AdKind\.Group\)')
 
 # ---------------- 23. 许可证 ----------------
 Write-Host "`n=== 23. 许可证 ===" -ForegroundColor Cyan

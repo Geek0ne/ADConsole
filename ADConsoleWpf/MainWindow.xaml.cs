@@ -418,6 +418,18 @@ namespace ADConsole
             LoadObjects();
         }
 
+        /// <summary>工具栏「查看」下拉：切换用户 / 组 / 计算机列表</summary>
+        private void KindBox_SelectionChanged(object sender, SelectionChangedEventArgs e)
+        {
+            if (KindBox == null) return;
+            switch (KindBox.SelectedIndex)
+            {
+                case 1: SetMode(AdKind.Group); break;
+                case 2: SetMode(AdKind.Computer); break;
+                default: SetMode(AdKind.User); break;
+            }
+        }
+
         // ---------------- 选中与详情 ----------------
 
         private AdObject Selected
