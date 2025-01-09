@@ -166,27 +166,27 @@
                             <DataGridTemplateColumn.CellTemplate>
                                 <DataTemplate>
                                     <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                                        <!-- 统一风格的 Windows 图标（Segoe MDL2 Assets），按对象类型区分 -->
-                                        <TextBlock FontFamily="Segoe MDL2 Assets, Segoe UI Symbol"
-                                                   FontSize="14" Foreground="#FF4A4A4A"
-                                                   Margin="0,0,7,0" VerticalAlignment="Center">
-                                            <TextBlock.Style>
-                                                <Style TargetType="TextBlock">
-                                                    <Setter Property="Text" Value="&#xE8B7;"/>
+                                        <!-- 彩色图标（Microsoft Fluent Emoji），按对象类型区分 -->
+                                        <Image Width="16" Height="16" Margin="0,0,7,0"
+                                               VerticalAlignment="Center"
+                                               RenderOptions.BitmapScalingMode="HighQuality">
+                                            <Image.Style>
+                                                <Style TargetType="Image">
+                                                    <Setter Property="Source" Value="/icons/emoji/folder.png"/>
                                                     <Style.Triggers>
                                                         <DataTrigger Binding="{Binding Kind}" Value="User">
-                                                            <Setter Property="Text" Value="&#xE77B;"/>
+                                                            <Setter Property="Source" Value="/icons/emoji/user.png"/>
                                                         </DataTrigger>
                                                         <DataTrigger Binding="{Binding Kind}" Value="Group">
-                                                            <Setter Property="Text" Value="&#xE716;"/>
+                                                            <Setter Property="Source" Value="/icons/emoji/group.png"/>
                                                         </DataTrigger>
                                                         <DataTrigger Binding="{Binding Kind}" Value="Computer">
-                                                            <Setter Property="Text" Value="&#xE977;"/>
+                                                            <Setter Property="Source" Value="/icons/emoji/computer.png"/>
                                                         </DataTrigger>
                                                     </Style.Triggers>
                                                 </Style>
-                                            </TextBlock.Style>
-                                        </TextBlock>
+                                            </Image.Style>
+                                        </Image>
                                         <TextBlock Text="{Binding DisplayNameOrName}" VerticalAlignment="Center"/>
                                     </StackPanel>
                                 </DataTemplate>

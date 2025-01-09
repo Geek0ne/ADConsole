@@ -1,0 +1,11 @@
+列表名称列彩色图标来源：
+
+- user.png / group.png / folder.png
+  Twemoji
+  https://github.com/twitter/twemoji
+  许可证：CC-BY 4.0
+
+- computer.png
+  Microsoft Fluent Emoji
+  https://github.com/microsoft/fluentui-emoji
+  许可证：MIT

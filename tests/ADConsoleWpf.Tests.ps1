@@ -716,8 +716,11 @@ Write-Host "`n=== 22. 列表图标与状态样式 ===" -ForegroundColor Cyan
 $mwXamlSrc = Get-Content (Join-Path $uiRoot 'MainWindow.xaml') -Raw -Encoding UTF8
 
 Assert-True "名称列使用模板列"        ($mwXamlSrc -match 'DataGridTemplateColumn Header="名称"')
-Assert-True "名称列使用统一图标字体"  ($mwXamlSrc -match 'Segoe MDL2 Assets')
-Assert-True "名称列按对象类型换图标"  ($mwXamlSrc -match 'Binding="\{Binding Kind\}"')
+Assert-True "名称列使用本地图标资源"  ($mwXamlSrc -match 'icons/emoji/')
+Assert-True "名称列按对象类型换图标"  ($mwXamlSrc -match 'Binding="\{Binding Kind\}"' -and $mwXamlSrc -match 'group\.png' -and $mwXamlSrc -match 'computer\.png')
+foreach ($iconName in @('user','group','computer','folder')) {
+    Assert-True "存在图标 $iconName.png" (Test-Path (Join-Path $uiRoot ('icons\emoji\' + $iconName + '.png')))
+}
 Assert-True "状态列使用模板列"        ($mwXamlSrc -match 'DataGridTemplateColumn Header="状态"')
 Assert-True "禁用状态有红色感叹号"    ($mwXamlSrc -match 'Value="已禁用"' -and $mwXamlSrc -match '#FFC62828')
 Assert-True "锁定状态有橙色标记"      ($mwXamlSrc -match 'Value="已锁定"' -and $mwXamlSrc -match '#FFEF6C00')

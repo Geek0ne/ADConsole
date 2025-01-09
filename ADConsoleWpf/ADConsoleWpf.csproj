@@ -67,6 +67,11 @@
     <Resource Include="icons\container.ico" />
     <!-- 状态栏账户人头图标 -->
     <Resource Include="icons\user.ico" />
+    <!-- 列表名称列彩色图标（Microsoft Fluent Emoji, MIT） -->
+    <Resource Include="icons\emoji\user.png" />
+    <Resource Include="icons\emoji\group.png" />
+    <Resource Include="icons\emoji\computer.png" />
+    <Resource Include="icons\emoji\folder.png" />
   </ItemGroup>
 
   <ItemGroup>
