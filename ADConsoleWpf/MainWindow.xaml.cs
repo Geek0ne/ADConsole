@@ -430,6 +430,16 @@ namespace ADConsole
             }
         }
 
+        /// <summary>部门/说明列、职位列的显示开关（默认隐藏）</summary>
+        private void ColumnToggle_Changed(object sender, RoutedEventArgs e)
+        {
+            if (DeptColumn == null || TitleColumn == null) return;
+            DeptColumn.Visibility = ShowDeptBox != null && ShowDeptBox.IsChecked == true
+                ? Visibility.Visible : Visibility.Collapsed;
+            TitleColumn.Visibility = ShowTitleBox != null && ShowTitleBox.IsChecked == true
+                ? Visibility.Visible : Visibility.Collapsed;
+        }
+
         // ---------------- 选中与详情 ----------------
 
         private AdObject Selected

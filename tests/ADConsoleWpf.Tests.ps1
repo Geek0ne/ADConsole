@@ -727,6 +727,12 @@ Assert-True "锁定状态有橙色标记"      ($mwXamlSrc -match 'Value="已锁
 Assert-True "工具栏可切换对象类型"    ($mwXamlSrc -match 'KindBox')
 Assert-True "提供组与计算机视图"      ($mwXamlSrc -match 'Content="组"' -and $mwXamlSrc -match 'Content="计算机"')
 Assert-True "切换类型触发重新加载"    ($mwSrc -match 'KindBox_SelectionChanged' -and $mwSrc -match 'SetMode\(AdKind\.Group\)')
+Assert-True "部门/职位列默认隐藏"    ($mwXamlSrc -match 'x:Name="DeptColumn"[\s\S]{0,200}Visibility="Collapsed"' -and $mwXamlSrc -match 'x:Name="TitleColumn"[\s\S]{0,200}Visibility="Collapsed"')
+Assert-True "工具栏有列显示开关"      ($mwXamlSrc -match 'ShowDeptBox' -and $mwXamlSrc -match 'ShowTitleBox')
+Assert-True "列开关联动可见性"        ($mwSrc -match 'ColumnToggle_Changed' -and $mwSrc -match 'DeptColumn\.Visibility')
+Assert-True "列表开启行虚拟化"        ($mwXamlSrc -match 'EnableRowVirtualization="True"')
+Assert-True "虚拟化使用回收模式"      ($mwXamlSrc -match 'VirtualizationMode="Recycling"')
+Assert-True "小图标按 16px 解码"      ($mwXamlSrc -match 'DecodePixelWidth="16"')
 
 # ---------------- 23. 许可证 ----------------
 Write-Host "`n=== 23. 许可证 ===" -ForegroundColor Cyan
