@@ -415,6 +415,7 @@ namespace ADConsole
         private void SetMode(AdKind kind)
         {
             _mode = kind;
+            UpdateColumnVisibility();
             LoadObjects();
         }
 
@@ -433,10 +434,26 @@ namespace ADConsole
         /// <summary>部门/说明列、职位列的显示开关（默认隐藏）</summary>
         private void ColumnToggle_Changed(object sender, RoutedEventArgs e)
         {
-            if (DeptColumn == null || TitleColumn == null) return;
-            DeptColumn.Visibility = ShowDeptBox != null && ShowDeptBox.IsChecked == true
+            UpdateColumnVisibility();
+        }
+
+        /// <summary>
+        /// 按当前对象类型控制列可见性：
+        /// 组没有最后登录/密码时间；计算机没有部门/职位。
+        /// </summary>
+        private void UpdateColumnVisibility()
+        {
+            if (DeptColumn == null || TitleColumn == null ||
+                LastLogonColumn == null || PwdSetColumn == null) return;
+
+            bool isUser = _mode == AdKind.User;
+            bool isComputer = _mode == AdKind.Computer;
+
+            LastLogonColumn.Visibility = (isUser || isComputer) ? Visibility.Visible : Visibility.Collapsed;
+            PwdSetColumn.Visibility = isUser ? Visibility.Visible : Visibility.Collapsed;
+            DeptColumn.Visibility = isUser && ShowDeptBox != null && ShowDeptBox.IsChecked == true
                 ? Visibility.Visible : Visibility.Collapsed;
-            TitleColumn.Visibility = ShowTitleBox != null && ShowTitleBox.IsChecked == true
+            TitleColumn.Visibility = isUser && ShowTitleBox != null && ShowTitleBox.IsChecked == true
                 ? Visibility.Visible : Visibility.Collapsed;
         }
 

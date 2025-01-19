@@ -730,6 +730,8 @@ Assert-True "切换类型触发重新加载"    ($mwSrc -match 'KindBox_Selectio
 Assert-True "部门/职位列默认隐藏"    ($mwXamlSrc -match 'x:Name="DeptColumn"[\s\S]{0,200}Visibility="Collapsed"' -and $mwXamlSrc -match 'x:Name="TitleColumn"[\s\S]{0,200}Visibility="Collapsed"')
 Assert-True "工具栏有列显示开关"      ($mwXamlSrc -match 'ShowDeptBox' -and $mwXamlSrc -match 'ShowTitleBox')
 Assert-True "列开关联动可见性"        ($mwSrc -match 'ColumnToggle_Changed' -and $mwSrc -match 'DeptColumn\.Visibility')
+Assert-True "组/计算机隐藏无关列"     ($mwSrc -match 'LastLogonColumn\.Visibility' -and $mwSrc -match 'PwdSetColumn\.Visibility')
+Assert-True "切换类型刷新列可见性"    ($mwSrc -match 'SetMode[\s\S]{0,200}UpdateColumnVisibility')
 Assert-True "列表开启行虚拟化"        ($mwXamlSrc -match 'EnableRowVirtualization="True"')
 Assert-True "虚拟化使用回收模式"      ($mwXamlSrc -match 'VirtualizationMode="Recycling"')
 Assert-True "小图标按 16px 解码"      ($mwXamlSrc -match 'DecodePixelWidth="16"')

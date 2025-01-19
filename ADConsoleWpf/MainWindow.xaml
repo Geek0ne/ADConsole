@@ -236,8 +236,8 @@
                         </DataGridTemplateColumn>
                         <DataGridTextColumn x:Name="DeptColumn" Header="部门/说明" Binding="{Binding Department}" Width="140" Visibility="Collapsed"/>
                         <DataGridTextColumn x:Name="TitleColumn" Header="职位" Binding="{Binding Title}" Width="120" Visibility="Collapsed"/>
-                        <DataGridTextColumn Header="最后登录(近似)" Binding="{Binding LastLogonApprox, StringFormat=yyyy-MM-dd HH:mm}" Width="130"/>
-                        <DataGridTextColumn Header="最后设置密码" Binding="{Binding PasswordLastSet, StringFormat=yyyy-MM-dd HH:mm}" Width="130"/>
+                        <DataGridTextColumn x:Name="LastLogonColumn" Header="最后登录(近似)" Binding="{Binding LastLogonApprox, StringFormat=yyyy-MM-dd HH:mm}" Width="130"/>
+                        <DataGridTextColumn x:Name="PwdSetColumn" Header="最后设置密码" Binding="{Binding PasswordLastSet, StringFormat=yyyy-MM-dd HH:mm}" Width="130"/>
                         <DataGridTextColumn Header="描述" Binding="{Binding Description}" Width="200"/>
                         <DataGridTextColumn Header="Distinguished Name" Binding="{Binding DistinguishedName}" Width="360"/>
                     </DataGrid.Columns>
