@@ -4,13 +4,24 @@
 ![Platform](https://img.shields.io/badge/platform-Windows%2010%20%7C%2011-0078D4)
 ![.NET](https://img.shields.io/badge/.NET%20Framework-4.8-512BD4)
 ![License](https://img.shields.io/badge/license-Non--Commercial-orange)
-![Tests](https://img.shields.io/badge/tests-357%2F357-brightgreen)
+![Tests](https://img.shields.io/badge/tests-359%2F359-brightgreen)
 
 基于 **.NET Framework 4.8 + WPF + System.DirectoryServices（纯 LDAP/ADSI）** 的 Active Directory
 桌面管理客户端。无需安装 RSAT，无需 Visual Studio，编译后为单个 `ADConsole.exe`。
 
 > 本项目只维护 WPF 客户端。旧的 PowerShell/WinForms 版本已从仓库移除，
 > 如仍需查阅，可在 Git 历史中找回。
+
+## 为什么还要一个 AD 控制台？
+
+微软自带的 ADUC（`dsa.msc`）功能全面，但它依赖 **RSAT**，只能装在 Windows 客户端上，
+且与系统版本绑定。ADConsole 的定位是“轻量化的日常运维控制台”：
+
+- **零依赖**：单个 `ADConsole.exe` + .NET Framework 4.8，无需 RSAT、无需安装
+- **聚焦高频操作**：快速搜索、用户/组/计算机切换、批量导入、密码到期、登录历史
+- **可控的权限门禁**：按选中对象的 ACL 动态判定，OU 委派管理员不会被误判为只读
+- **可定制**：审计日志、诊断导出、原始属性编辑器，方便按团队流程扩展
+- **补充而非替代**：复杂架构操作仍建议使用 ADUC，本工具负责日常重复劳动
 
 ## 目录
 
@@ -34,15 +45,17 @@
 - OU 树：域根、OU、常用内置容器，节点带图标
 - 用户 / 组 / 计算机列表：名称列带对象类型图标，状态列高亮禁用与锁定
 - 属性面板：DN、状态、部门、职位、邮箱、电话、密码时间、最后登录等
-- 关键字搜索、递归查询、包含子容器
+- 关键字搜索、递归查询、包含子容器；支持按完整 DN 或自定义 LDAP 过滤器查询
+- 列表按类型切换（用户 / 组 / 计算机），类型图标、列显示开关、按类型自动隐藏无关列
 
 ### 对象管理
 
 | 类别 | 操作 |
 |---|---|
-| 用户 | 新建、编辑属性、重置密码、启用 / 禁用、解锁、删除 |
-| 组 | 新建组、添加 / 移除成员、查看成员（含嵌套） |
+| 用户 | 新建、编辑属性、重置密码、启用 / 禁用、解锁、删除、移动、重命名、复制为新用户 |
+| 组 | 新建组、添加 / 移除成员、查看成员（含嵌套）、用户侧移出组 |
 | 计算机 | 查看、启用 / 禁用、删除 |
+| 通用 | 原始属性编辑器（查看 / 筛选 / 修改 LDAP 属性） |
 
 ### 工具
 
@@ -50,6 +63,7 @@
 - 密码到期提醒、登录历史查询
 - CSV 批量导入用户、导出当前列表
 - 操作审计日志（`%APPDATA%\ADConsole\audit.log`）
+- 诊断导出（环境信息 + 最近日志，不含凭据）
 
 ### 权限门禁
 
@@ -182,7 +196,7 @@ ADConsoleWpf\bin\Release\ADConsole.exe
 powershell -NoProfile -ExecutionPolicy Bypass -File .\tests\ADConsoleWpf.Tests.ps1
 ```
 
-当前结果：**357 / 357 通过**。测试只加载编译产物做纯逻辑断言，不连接 AD、不执行任何写操作。
+当前结果：**359 / 359 通过**。测试只加载编译产物做纯逻辑断言，不连接 AD、不执行任何写操作。
 若本机已存在真实凭据文件，DPAPI 往返测试会自动跳过，避免覆盖。
 
 ## 写操作验证清单
@@ -226,6 +240,18 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\tests\ADConsoleWpf.Tests.p
 | 商业使用 | 需作者书面授权（联系 https://geek0ne.com） |
 | 修改 / 再分发 | 允许，须保留许可证并标注来源 |
 | 来源标注 | ADConsole by Geek0ne，https://github.com/Geek0ne/ADConsole |
+
+## 路线图与待办
+
+完整清单见 [docs/ROADMAP.md](docs/ROADMAP.md)，近期计划：
+
+- 批量选择操作（批量启用 / 禁用 / 移动 / 删除）
+- 计算机账户重置密码与移动
+- 回收站查看与还原
+- DC 故障切换与重试
+- LDAPS 密码设置兼容
+- LAPS / 细粒度密码策略
+- 代码签名、集成测试、迁移 .NET 8 评估
 
 ## 相关文档
 

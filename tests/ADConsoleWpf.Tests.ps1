@@ -732,6 +732,8 @@ Assert-True "工具栏有列显示开关"      ($mwXamlSrc -match 'ShowDeptBox' 
 Assert-True "列开关联动可见性"        ($mwSrc -match 'ColumnToggle_Changed' -and $mwSrc -match 'DeptColumn\.Visibility')
 Assert-True "组/计算机隐藏无关列"     ($mwSrc -match 'LastLogonColumn\.Visibility' -and $mwSrc -match 'PwdSetColumn\.Visibility')
 Assert-True "切换类型刷新列可见性"    ($mwSrc -match 'SetMode[\s\S]{0,200}UpdateColumnVisibility')
+Assert-True "DN 列自适应填满宽度"     ($mwXamlSrc -match 'Header="Distinguished Name"[\s\S]{0,150}Width="\*"')
+Assert-True "主窗口不再默认最大化"    ($mwXamlSrc -notmatch 'WindowState="Maximized"')
 Assert-True "列表开启行虚拟化"        ($mwXamlSrc -match 'EnableRowVirtualization="True"')
 Assert-True "虚拟化使用回收模式"      ($mwXamlSrc -match 'VirtualizationMode="Recycling"')
 Assert-True "小图标按 16px 解码"      ($mwXamlSrc -match 'DecodePixelWidth="16"')

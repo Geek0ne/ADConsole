@@ -5,7 +5,7 @@
         Height="760" Width="1280"
         Icon="/app.ico"
         WindowStartupLocation="CenterScreen"
-        WindowState="Maximized">
+        >
 
     <Window.Resources>
         <!-- 列表小图标：按 16px 解码并缓存，避免滚动时反复解码大图 -->
@@ -239,7 +239,7 @@
                         <DataGridTextColumn x:Name="LastLogonColumn" Header="最后登录(近似)" Binding="{Binding LastLogonApprox, StringFormat=yyyy-MM-dd HH:mm}" Width="130"/>
                         <DataGridTextColumn x:Name="PwdSetColumn" Header="最后设置密码" Binding="{Binding PasswordLastSet, StringFormat=yyyy-MM-dd HH:mm}" Width="130"/>
                         <DataGridTextColumn Header="描述" Binding="{Binding Description}" Width="200"/>
-                        <DataGridTextColumn Header="Distinguished Name" Binding="{Binding DistinguishedName}" Width="360"/>
+                        <DataGridTextColumn Header="Distinguished Name" Binding="{Binding DistinguishedName}" Width="*" MinWidth="200"/>
                     </DataGrid.Columns>
                 </DataGrid>
 
