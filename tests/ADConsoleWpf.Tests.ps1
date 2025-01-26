@@ -780,6 +780,7 @@ Assert-True "新建用户支持模板预填"   ($newUserSrc -match 'AdObject tem
 Assert-True "模板预填部门属性"       ($newUserSrc -match 'DeptBox\.Text = template\.Department')
 Assert-True "右键菜单含复制用户"     ($mwSrc -match '复制为新用户')
 Assert-True "复制失败会提示组名"     ($mwSrc -match 'failedGroups')
+Assert-True "计算机也能重置密码"     ($mwSrc -match 'AdKind\.User && o\.Kind != AdKind\.Computer')
 
 # 原始属性编辑器
 $rawDlgSrc = Get-Content (Join-Path $uiRoot 'Dialogs\RawAttributeDialog.cs') -Raw -Encoding UTF8

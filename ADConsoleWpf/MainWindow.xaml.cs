@@ -803,8 +803,12 @@ namespace ADConsole
             AdObject o = Selected;
             if (o == null) { MessageBox.Show(this, "请先选择一个用户。", "重置密码",
                 MessageBoxButton.OK, MessageBoxImage.Information); return; }
-            if (o.Kind != AdKind.User) { MessageBox.Show(this, "请选择用户对象。", "重置密码",
-                MessageBoxButton.OK, MessageBoxImage.Information); return; }
+            if (o.Kind != AdKind.User && o.Kind != AdKind.Computer)
+            {
+                MessageBox.Show(this, "请选择用户或计算机对象。", "重置密码",
+                    MessageBoxButton.OK, MessageBoxImage.Information);
+                return;
+            }
 
             ResetPasswordDialog dlg = new ResetPasswordDialog(_svc, o);
             dlg.Owner = this;
@@ -813,7 +817,9 @@ namespace ADConsole
             await RunWriteAsync("重置密码", delegate
             {
                 _svc.SetPassword(o.DistinguishedName, dlg.ResultPassword);
-                if (dlg.ResultForceChange) _svc.ForceChangeAtLogon(o.DistinguishedName);
+                // 计算机账户没有“下次登录必须改密码”的语义
+                if (dlg.ResultForceChange && o.Kind == AdKind.User)
+                    _svc.ForceChangeAtLogon(o.DistinguishedName);
             });
             LoadObjects();
         }
