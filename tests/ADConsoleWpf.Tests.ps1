@@ -781,6 +781,8 @@ Assert-True "模板预填部门属性"       ($newUserSrc -match 'DeptBox\.Text 
 Assert-True "右键菜单含复制用户"     ($mwSrc -match '复制为新用户')
 Assert-True "复制失败会提示组名"     ($mwSrc -match 'failedGroups')
 Assert-True "计算机也能重置密码"     ($mwSrc -match 'AdKind\.User && o\.Kind != AdKind\.Computer')
+Assert-True "设置密码失败自动走 LDAPS" ($adSrc -match ':636/' -and $adSrc -match 'SecureSocketsLayer')
+Assert-True "LDAPS 失败给出排查提示"   ($adSrc -match '确认域控已启用 636 端口')
 
 # 原始属性编辑器
 $rawDlgSrc = Get-Content (Join-Path $uiRoot 'Dialogs\RawAttributeDialog.cs') -Raw -Encoding UTF8

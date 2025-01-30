@@ -612,10 +612,43 @@ namespace ADConsole.Services
 
         public void SetPassword(string dn, string password)
         {
-            using (DirectoryEntry e = Bind(dn))
+            try
             {
-                e.Invoke("SetPassword", password);
-                e.CommitChanges();
+                using (DirectoryEntry e = Bind(dn))
+                {
+                    e.Invoke("SetPassword", password);
+                    e.CommitChanges();
+                }
+            }
+            catch (System.Runtime.InteropServices.COMException ex)
+            {
+                // 部分环境要求 SSL/TLS 才能设置密码：改用 LDAPS(636) 重试一次
+                if (SetPasswordOverLdaps(dn, password)) return;
+
+                throw new InvalidOperationException(
+                    "设置密码失败：" + AdError.Describe(ex) +
+                    "\n\n已尝试通过 LDAPS(636) 重试但仍失败，请确认域控已启用 636 端口且证书有效。", ex);
+            }
+        }
+
+        /// <summary>通过 LDAPS(636) 设置密码；成功返回 true</summary>
+        private bool SetPasswordOverLdaps(string dn, string password)
+        {
+            if (string.IsNullOrEmpty(_pdcHost)) return false;
+            try
+            {
+                using (DirectoryEntry e = new DirectoryEntry(
+                    "LDAP://" + _pdcHost + ":636/" + dn, _authUser, _password,
+                    AuthenticationTypes.Secure | AuthenticationTypes.SecureSocketsLayer))
+                {
+                    e.Invoke("SetPassword", password);
+                    e.CommitChanges();
+                }
+                return true;
+            }
+            catch
+            {
+                return false;
             }
         }
 
