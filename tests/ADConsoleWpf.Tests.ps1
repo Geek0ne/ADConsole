@@ -806,6 +806,8 @@ Assert-Eq "LDAP 过滤器自动补括号"   ([ADConsole.Services.AdService]::Bui
 $emptyRejected = $false
 try { [ADConsole.Services.AdService]::BuildFilter($AK::User, '   ', $SM::LdapFilter) | Out-Null } catch { $emptyRejected = $true }
 Assert-True "空 LDAP 过滤器被拒绝"   $emptyRejected
+$prefixFilter = [ADConsole.Services.AdService]::BuildFilter($AK::User, 'zhang', $SM::Prefix)
+Assert-True "前缀搜索不带前导通配"   ($prefixFilter -match 'name=zhang\*' -and $prefixFilter -notmatch '=\*zhang')
 Assert-True "工具栏有搜索方式选择"   ($mwXamlSrc -match 'SearchModeBox')
 Assert-True "界面支持 LDAP 过滤器"   ($mwXamlSrc -match 'LDAP 过滤器')
 Assert-True "列表查询传入搜索方式"   ($mwSrc -match 'SearchObjects\(mode, node\.DistinguishedName, kw, recursive, searchMode')

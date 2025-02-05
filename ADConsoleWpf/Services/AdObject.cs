@@ -17,8 +17,10 @@ namespace ADConsole.Services
     /// <summary>搜索方式</summary>
     public enum SearchMode
     {
-        /// <summary>按名称/登录名模糊匹配</summary>
+        /// <summary>按名称/登录名模糊匹配（包含）</summary>
         Name,
+        /// <summary>按名称/登录名前缀匹配（可用索引，更快）</summary>
+        Prefix,
         /// <summary>按完整 DN 精确匹配</summary>
         Dn,
         /// <summary>直接使用输入的 LDAP 过滤器</summary>

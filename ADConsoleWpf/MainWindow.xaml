@@ -97,6 +97,7 @@
                 <ComboBox x:Name="SearchModeBox" Width="112" SelectedIndex="0" Margin="6,0,0,0"
                           VerticalAlignment="Center" ToolTip="搜索方式：名称 / 完整 DN / LDAP 过滤器">
                     <ComboBoxItem Content="名称"/>
+                    <ComboBoxItem Content="名称(前缀)"/>
                     <ComboBoxItem Content="DN"/>
                     <ComboBoxItem Content="LDAP 过滤器"/>
                 </ComboBox>

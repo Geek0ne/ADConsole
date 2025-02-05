@@ -317,10 +317,12 @@ namespace ADConsole.Services
             if (string.IsNullOrEmpty(keyword)) return baseFilter;
 
             string k = EscapeLdap(keyword);
-            string kw = "(|(displayName=*" + k + "*)(name=*" + k + "*)(sAMAccountName=*" + k + "*))";
+            // 前缀匹配不带前导 *，AD 可用索引；包含匹配则相反
+            string lead = mode == SearchMode.Prefix ? "" : "*";
+            string kw = "(|(displayName=" + lead + k + "*)(name=" + lead + k + "*)(sAMAccountName=" + lead + k + "*))";
             if (kind == AdKind.Computer)
             {
-                kw = "(|(name=*" + k + "*)(dNSHostName=*" + k + "*)(operatingSystem=*" + k + "*))";
+                kw = "(|(name=" + lead + k + "*)(dNSHostName=" + lead + k + "*)(operatingSystem=*" + k + "*))";
             }
             return "(&" + baseFilter + kw + ")";
         }

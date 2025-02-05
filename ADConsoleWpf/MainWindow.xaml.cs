@@ -361,8 +361,9 @@ namespace ADConsole
             int seq = ++_loadSeq;
 
             SearchMode searchMode = SearchMode.Name;
-            if (SearchModeBox.SelectedIndex == 1) searchMode = SearchMode.Dn;
-            else if (SearchModeBox.SelectedIndex == 2) searchMode = SearchMode.LdapFilter;
+            if (SearchModeBox.SelectedIndex == 1) searchMode = SearchMode.Prefix;
+            else if (SearchModeBox.SelectedIndex == 2) searchMode = SearchMode.Dn;
+            else if (SearchModeBox.SelectedIndex == 3) searchMode = SearchMode.LdapFilter;
 
             if (searchMode == SearchMode.LdapFilter && kw.Length == 0)
             {
