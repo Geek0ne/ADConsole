@@ -739,6 +739,21 @@ namespace ADConsole
             }
         }
 
+        /// <summary>打开日志目录（app.log / audit.log 所在位置）</summary>
+        private void Menu_OpenLogFolder(object sender, RoutedEventArgs e)
+        {
+            try
+            {
+                Directory.CreateDirectory(AppLog.DirectoryPath);
+                System.Diagnostics.Process.Start("explorer.exe", AppLog.DirectoryPath);
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(this, "打开日志目录失败：\n\n" + ex.Message, "打开日志目录",
+                    MessageBoxButton.OK, MessageBoxImage.Error);
+            }
+        }
+
         /// <summary>导出诊断信息（环境 + 最近日志，不含凭据）</summary>
         private void Menu_ExportDiagnostics(object sender, RoutedEventArgs e)
         {

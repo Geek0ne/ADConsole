@@ -842,6 +842,8 @@ Assert-Eq "没有完全静默的 catch" 0 $emptyCatches
 
 $appSrc = Get-Content (Join-Path $uiRoot 'App.xaml.cs') -Raw -Encoding UTF8
 Assert-True "全局异常写入日志" ($appSrc -match 'DispatcherUnhandledException' -and $appSrc -match 'AppLog\.Write')
+Assert-True "帮助菜单可打开日志目录" ($mwXamlSrc -match '打开日志目录')
+Assert-True "打开日志目录用资源管理器" ($mwSrc -match 'Menu_OpenLogFolder' -and $mwSrc -match 'explorer\.exe')
 
 $ciPath = Join-Path $repoRoot '.github\workflows\build.yml'
 Assert-True "存在 CI 工作流" (Test-Path $ciPath)

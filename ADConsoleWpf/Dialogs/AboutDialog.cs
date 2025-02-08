@@ -78,7 +78,7 @@ namespace ADConsole.Dialogs
 
             int row = 0;
             AddRow(info, row++, "开发者", Text("Geek0ne"));
-            AddRow(info, row++, "项目", Text("本项目开源免费，由 Geek0ne 开发并维护。"));
+            AddRow(info, row++, "项目", Text("本项目开源免费（限非商业使用），由 Geek0ne 开发并维护。"));
             AddRow(info, row++, "网站", Link("geek0ne.com", Website));
             AddRow(info, row++, "GitHub", Link("github.com/geek0ne", GitHub));
             AddRow(info, row++, "连接账户", Text(account));
