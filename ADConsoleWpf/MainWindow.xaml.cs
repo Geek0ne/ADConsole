@@ -1157,6 +1157,8 @@ namespace ADConsole
             _rowMenu = new ContextMenu();
 
             _rowMenu.Items.Add(MakeMenuItem("查看属性", ShowDetailsMenu));
+            _rowMenu.Items.Add(MakeMenuItem("复制 DN", Menu_CopyDn));
+            _rowMenu.Items.Add(MakeMenuItem("复制登录名", Menu_CopySam));
 
             MenuItem mEdit = MakeMenuItem("编辑属性…", Menu_EditUser);
             mEdit.SetBinding(MenuItem.IsEnabledProperty, new System.Windows.Data.Binding("CanWrite"));
@@ -1228,6 +1230,38 @@ namespace ADConsole
         {
             AdObject o = Selected;
             if (o != null) ShowDetails(o);
+        }
+
+        private void Menu_CopyDn(object sender, RoutedEventArgs e)
+        {
+            AdObject o = Selected;
+            if (o != null) CopyToClipboard(o.DistinguishedName, "DN");
+        }
+
+        private void Menu_CopySam(object sender, RoutedEventArgs e)
+        {
+            AdObject o = Selected;
+            if (o != null) CopyToClipboard(o.SamAccountName, "登录名");
+        }
+
+        private void CopyToClipboard(string value, string label)
+        {
+            if (string.IsNullOrEmpty(value))
+            {
+                SetStatus("没有可复制的" + label);
+                return;
+            }
+            try
+            {
+                Clipboard.SetText(value);
+                SetStatus("已复制" + label + "：" + value);
+            }
+            catch (Exception ex)
+            {
+                AppLog.Write("复制到剪贴板失败", ex);
+                MessageBox.Show(this, "复制失败：\n\n" + ex.Message, "复制",
+                    MessageBoxButton.OK, MessageBoxImage.Warning);
+            }
         }
 
         /// <summary>把选中对象移动到其它 OU / 容器</summary>
