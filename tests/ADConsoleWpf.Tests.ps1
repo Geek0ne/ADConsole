@@ -785,6 +785,8 @@ Assert-True "设置密码失败自动走 LDAPS" ($adSrc -match ':636/' -and $adS
 Assert-True "LDAPS 失败给出排查提示"   ($adSrc -match '确认域控已启用 636 端口')
 Assert-True "右键可复制 DN"           ($mwSrc -match '复制 DN' -and $mwSrc -match 'Menu_CopyDn')
 Assert-True "右键可复制登录名"         ($mwSrc -match '复制登录名' -and $mwSrc -match 'Menu_CopySam')
+Assert-True "列表支持多选"             ($mwXamlSrc -match 'SelectionMode="Extended"')
+Assert-True "启用/禁用支持批量"        ($mwSrc -match 'SelectedUsers\(\)' -and $mwSrc -match 'foreach \(AdObject u in users\)')
 
 # 原始属性编辑器
 $rawDlgSrc = Get-Content (Join-Path $uiRoot 'Dialogs\RawAttributeDialog.cs') -Raw -Encoding UTF8

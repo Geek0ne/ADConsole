@@ -842,22 +842,47 @@ namespace ADConsole
 
         private async void Menu_Enable(object sender, RoutedEventArgs e)
         {
-            AdObject o = Selected;
-            if (o == null || o.Kind != AdKind.User) { ShowSelectUser(); return; }
+            List<AdObject> users = SelectedUsers();
+            if (users.Count == 0) { ShowSelectUser(); return; }
 
-            if (!Confirm("确定要启用账户「" + o.DisplayNameOrName + "」吗？", "启用账号")) return;
-            await RunWriteAsync("启用账号", delegate { _svc.SetEnabled(o.DistinguishedName, true); });
+            if (!Confirm(users.Count == 1
+                    ? "确定要启用账户「" + users[0].DisplayNameOrName + "」吗？"
+                    : "确定要启用选中的 " + users.Count + " 个账户吗？", "启用账号")) return;
+
+            await RunWriteAsync("启用账号", delegate
+            {
+                foreach (AdObject u in users) _svc.SetEnabled(u.DistinguishedName, true);
+            });
             LoadObjects();
         }
 
         private async void Menu_Disable(object sender, RoutedEventArgs e)
         {
-            AdObject o = Selected;
-            if (o == null || o.Kind != AdKind.User) { ShowSelectUser(); return; }
+            List<AdObject> users = SelectedUsers();
+            if (users.Count == 0) { ShowSelectUser(); return; }
 
-            if (!Confirm("确定要禁用账户「" + o.DisplayNameOrName + "」吗？\n禁用后该用户将无法登录域。", "禁用账号")) return;
-            await RunWriteAsync("禁用账号", delegate { _svc.SetEnabled(o.DistinguishedName, false); });
+            if (!Confirm((users.Count == 1
+                    ? "确定要禁用账户「" + users[0].DisplayNameOrName + "」吗？"
+                    : "确定要禁用选中的 " + users.Count + " 个账户吗？") +
+                    "\n禁用后这些用户将无法登录域。", "禁用账号")) return;
+
+            await RunWriteAsync("禁用账号", delegate
+            {
+                foreach (AdObject u in users) _svc.SetEnabled(u.DistinguishedName, false);
+            });
             LoadObjects();
+        }
+
+        /// <summary>当前选中的所有用户对象（支持 Ctrl/Shift 多选）</summary>
+        private List<AdObject> SelectedUsers()
+        {
+            List<AdObject> list = new List<AdObject>();
+            foreach (object item in ObjectGrid.SelectedItems)
+            {
+                AdObject o = item as AdObject;
+                if (o != null && o.Kind == AdKind.User) list.Add(o);
+            }
+            return list;
         }
 
         private async void Menu_Unlock(object sender, RoutedEventArgs e)
