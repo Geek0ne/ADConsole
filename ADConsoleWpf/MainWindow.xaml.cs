@@ -1289,11 +1289,11 @@ namespace ADConsole
             }
         }
 
-        /// <summary>把选中对象移动到其它 OU / 容器</summary>
+        /// <summary>把选中对象（支持多选）移动到其它 OU / 容器</summary>
         private async void Menu_MoveObject(object sender, RoutedEventArgs e)
         {
-            AdObject o = Selected;
-            if (o == null)
+            List<AdObject> targets = SelectedObjects();
+            if (targets.Count == 0)
             {
                 MessageBox.Show(this, "请先在列表中选择一个对象。", "提示",
                     MessageBoxButton.OK, MessageBoxImage.Information);
@@ -1306,15 +1306,33 @@ namespace ADConsole
                 return;
             }
 
-            OuPickerDialog dlg = new OuPickerDialog(_treeRoot, AdService.RemoveFirstRdn(o.DistinguishedName));
+            OuPickerDialog dlg = new OuPickerDialog(_treeRoot,
+                AdService.RemoveFirstRdn(targets[0].DistinguishedName));
             dlg.Owner = this;
             if (dlg.ShowDialog() != true || string.IsNullOrEmpty(dlg.SelectedDn)) return;
 
-            bool ok = await RunWriteAsync("移动对象", delegate
+            if (!Confirm(targets.Count == 1
+                    ? "确定要把「" + targets[0].DisplayNameOrName + "」移动到：\n" + dlg.SelectedDn + " 吗？"
+                    : "确定要把选中的 " + targets.Count + " 个对象移动到：\n" + dlg.SelectedDn + " 吗？",
+                    "移动对象")) return;
+
+            bool ok = await RunWriteAsync(targets.Count == 1 ? "移动对象" : "批量移动对象", delegate
             {
-                _svc.MoveObject(o.DistinguishedName, dlg.SelectedDn);
+                foreach (AdObject o in targets) _svc.MoveObject(o.DistinguishedName, dlg.SelectedDn);
             });
             if (ok) LoadObjects();
+        }
+
+        /// <summary>当前选中的所有对象（多选时全部返回）</summary>
+        private List<AdObject> SelectedObjects()
+        {
+            List<AdObject> list = new List<AdObject>();
+            foreach (object item in ObjectGrid.SelectedItems)
+            {
+                AdObject o = item as AdObject;
+                if (o != null && !string.IsNullOrEmpty(o.DistinguishedName)) list.Add(o);
+            }
+            return list;
         }
 
         /// <summary>重命名对象（只改 CN，不改登录名）</summary>

@@ -770,7 +770,7 @@ Assert-True "存在通用输入对话框"     ($inputDlgSrc -match 'class InputD
 Assert-True "输入框校验非空"         ($inputDlgSrc -match '内容不能为空')
 Assert-True "右键菜单含移动与重命名" ($mwSrc -match '移动到 OU' -and $mwSrc -match '重命名')
 Assert-True "所属组右键可移除"       ($mwSrc -match '从该组中移除')
-Assert-True "移动走统一写操作"       ($mwSrc -match 'RunWriteAsync\("移动对象"')
+Assert-True "移动走统一写操作"       ($mwSrc -match 'RunWriteAsync\(targets\.Count == 1')
 
 # 复制用户模板
 $newUserSrc = Get-Content (Join-Path $uiRoot 'Dialogs\NewUserDialog.xaml.cs') -Raw -Encoding UTF8
@@ -787,6 +787,7 @@ Assert-True "右键可复制 DN"           ($mwSrc -match '复制 DN' -and $mwSr
 Assert-True "右键可复制登录名"         ($mwSrc -match '复制登录名' -and $mwSrc -match 'Menu_CopySam')
 Assert-True "列表支持多选"             ($mwXamlSrc -match 'SelectionMode="Extended"')
 Assert-True "启用/禁用支持批量"        ($mwSrc -match 'SelectedUsers\(\)' -and $mwSrc -match 'foreach \(AdObject u in users\)')
+Assert-True "移动支持批量"             ($mwSrc -match '批量移动对象' -and $mwSrc -match 'SelectedObjects\(\)')
 
 # 原始属性编辑器
 $rawDlgSrc = Get-Content (Join-Path $uiRoot 'Dialogs\RawAttributeDialog.cs') -Raw -Encoding UTF8
