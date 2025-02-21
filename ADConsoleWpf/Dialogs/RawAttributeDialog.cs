@@ -143,6 +143,22 @@ namespace ADConsole.Dialogs
             _clearBtn.Click += Clear_Click;
             left.Children.Add(_clearBtn);
 
+            Button copyBtn = new Button { Content = "复制值", Width = 88, Margin = new Thickness(8, 0, 0, 0) };
+            copyBtn.Click += delegate
+            {
+                try
+                {
+                    if (string.IsNullOrEmpty(_valueBox.Text)) return;
+                    Clipboard.SetText(_valueBox.Text);
+                }
+                catch (Exception ex)
+                {
+                    MessageBox.Show(this, "复制失败：\n\n" + ex.Message, "原始属性编辑器",
+                        MessageBoxButton.OK, MessageBoxImage.Warning);
+                }
+            };
+            left.Children.Add(copyBtn);
+
             StackPanel right = new StackPanel
             {
                 Orientation = Orientation.Horizontal,

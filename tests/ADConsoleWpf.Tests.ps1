@@ -798,6 +798,7 @@ Assert-True "二进制属性标记"         ($adSrc -match 'IsBinary')
 Assert-True "存在原始属性编辑器"     ($rawDlgSrc -match 'class RawAttributeDialog')
 Assert-True "只读账户不可编辑"       ($rawDlgSrc -match '_canWrite && !row\.IsBinary')
 Assert-True "保存前二次确认"         ($rawDlgSrc -match 'MessageBoxButton\.YesNo')
+Assert-True "属性值可复制"           ($rawDlgSrc -match '复制值' -and $rawDlgSrc -match 'Clipboard\.SetText')
 Assert-True "右键菜单含原始属性"     ($mwSrc -match '原始属性编辑器')
 
 # 按 DN / LDAP 过滤器搜索

@@ -4,7 +4,7 @@
 ![Platform](https://img.shields.io/badge/platform-Windows%2010%20%7C%2011-0078D4)
 ![.NET](https://img.shields.io/badge/.NET%20Framework-4.8-512BD4)
 ![License](https://img.shields.io/badge/license-Non--Commercial-orange)
-![Tests](https://img.shields.io/badge/tests-370%2F370-brightgreen)
+![Tests](https://img.shields.io/badge/tests-371%2F371-brightgreen)
 
 基于 **.NET Framework 4.8 + WPF + System.DirectoryServices（纯 LDAP/ADSI）** 的 Active Directory
 桌面管理客户端。无需安装 RSAT，无需 Visual Studio，编译后为单个 `ADConsole.exe`。
@@ -196,7 +196,7 @@ ADConsoleWpf\bin\Release\ADConsole.exe
 powershell -NoProfile -ExecutionPolicy Bypass -File .\tests\ADConsoleWpf.Tests.ps1
 ```
 
-当前结果：**370 / 370 通过**。测试只加载编译产物做纯逻辑断言，不连接 AD、不执行任何写操作。
+当前结果：**371 / 371 通过**。测试只加载编译产物做纯逻辑断言，不连接 AD、不执行任何写操作。
 若本机已存在真实凭据文件，DPAPI 往返测试会自动跳过，避免覆盖。
 
 ## 写操作验证清单
