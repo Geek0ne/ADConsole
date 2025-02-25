@@ -788,6 +788,7 @@ Assert-True "右键可复制登录名"         ($mwSrc -match '复制登录名' 
 Assert-True "列表支持多选"             ($mwXamlSrc -match 'SelectionMode="Extended"')
 Assert-True "启用/禁用支持批量"        ($mwSrc -match 'SelectedUsers\(\)' -and $mwSrc -match 'foreach \(AdObject u in users\)')
 Assert-True "移动支持批量"             ($mwSrc -match '批量移动对象' -and $mwSrc -match 'SelectedObjects\(\)')
+Assert-True "F5 快捷键已绑定"          ($mwSrc -match 'MainWindow_PreviewKeyDown' -and $mwSrc -match 'Key\.F5')
 
 # 原始属性编辑器
 $rawDlgSrc = Get-Content (Join-Path $uiRoot 'Dialogs\RawAttributeDialog.cs') -Raw -Encoding UTF8

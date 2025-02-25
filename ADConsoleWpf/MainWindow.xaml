@@ -4,6 +4,7 @@
         Title="AD 域控管理控制台"
         Height="760" Width="1280"
         Icon="/app.ico"
+        PreviewKeyDown="MainWindow_PreviewKeyDown"
         WindowStartupLocation="CenterScreen"
         >
 

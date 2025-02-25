@@ -116,6 +116,16 @@ namespace ADConsole
             InitializeDirectoryAsync();
         }
 
+        /// <summary>快捷键：F5 刷新当前容器（与工具栏提示一致）</summary>
+        private void MainWindow_PreviewKeyDown(object sender, KeyEventArgs e)
+        {
+            if (e.Key == Key.F5)
+            {
+                Menu_Refresh(null, null);
+                e.Handled = true;
+            }
+        }
+
         /// <summary>窗口显示后在后台加载权限、OU 树和列表，避免阻塞登录</summary>
         private async void InitializeDirectoryAsync()
         {
