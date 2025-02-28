@@ -752,6 +752,15 @@ Assert-True "许可证要求标注来源" ($licenseSrc -match '标注来源|cred
 Assert-True "许可证保留版权声明" ($licenseSrc -match 'Geek0ne')
 Assert-True "README 链接许可证"  ($readmeSrc -match '\[LICENSE\]\(LICENSE\)')
 
+# ---------------- 27. 集成测试脚本（只读） ----------------
+Write-Host "`n=== 27. 集成测试脚本（只读） ===" -ForegroundColor Cyan
+
+$integPath = Join-Path $repoRoot 'tests\ADConsole.Integration.ps1'
+Assert-True "存在集成测试脚本" (Test-Path $integPath)
+$integSrc = if (Test-Path $integPath) { Get-Content $integPath -Raw -Encoding UTF8 } else { '' }
+Assert-True "集成测试只读（无写操作）" ($integSrc -notmatch 'SetPassword|DeleteObject|CreateUser|MoveObject|SetEnabled|AddMember')
+Assert-True "集成测试覆盖连接与搜索"   ($integSrc -match 'Check ''连接域控''' -and $integSrc -match '搜索用户')
+
 # ---------------- 24. P2 功能：移动 / 重命名 / 用户侧组管理 ----------------
 Write-Host "`n=== 24. P2 功能：移动 / 重命名 / 用户侧组管理 ===" -ForegroundColor Cyan
 
