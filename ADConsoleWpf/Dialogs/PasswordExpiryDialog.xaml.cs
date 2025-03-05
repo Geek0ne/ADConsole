@@ -128,7 +128,7 @@ namespace ADConsole.Dialogs
             }
         }
 
-        private void ListGrid_DoubleClick(object sender, System.Windows.Input.MouseButtonEventArgs e)
+        private async void ListGrid_DoubleClick(object sender, System.Windows.Input.MouseButtonEventArgs e)
         {
             if (!_canWrite)
             {
@@ -140,7 +140,10 @@ namespace ADConsole.Dialogs
             PasswordExpiryRow row = ListGrid.SelectedItem as PasswordExpiryRow;
             if (row == null || string.IsNullOrEmpty(row.OuDn)) return;
 
-            AdObject target = _svc.GetByDn(row.OuDn);
+            AdObject target = await System.Threading.Tasks.Task.Run(delegate
+            {
+                return _svc.GetByDn(row.OuDn);
+            });
             if (target == null)
             {
                 MessageBox.Show(this, "未能读取该对象，可能已被删除。", "重置密码",
