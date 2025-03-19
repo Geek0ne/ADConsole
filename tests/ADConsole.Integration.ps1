@@ -62,6 +62,18 @@ Check '枚举域控' {
     $dcs = $svc.GetDomainControllers()
     if ($dcs.Count -eq 0) { throw '无结果' }
 }
+Check '构建 OU 树' {
+    $tree = $svc.BuildOuTree()
+    if ($null -eq $tree) { throw '返回 null' }
+}
+Check '读取原始属性' {
+    $rows = $svc.GetRawAttributes($dn)
+    if ($rows.Count -eq 0) { throw '无结果' }
+}
+Check '枚举全局编目' {
+    $gcs = $svc.GetGlobalCatalogs()
+    if ($null -eq $gcs) { throw '返回 null' }
+}
 
 Write-Host ""
 Write-Host ("通过 {0} / {1}" -f $script:passed, ($script:passed + $script:failed))
