@@ -167,20 +167,25 @@ ADConsoleWpf\bin\Release\ADConsole.exe
 │  ├─ Services/
 │  │  ├─ AdObject.cs
 │  │  ├─ AdService.cs
+│  │  ├─ AppLog.cs
 │  │  ├─ AuditLog.cs
 │  │  ├─ CredentialStore.cs
 │  │  ├─ CsvHelper.cs
-│  │  └─ PermissionService.cs
+│  │  ├─ DiagnosticsReport.cs
+│  │  ├─ PermissionService.cs
+│  │  └─ UiIcons.cs
 │  ├─ Dialogs/                 # 新建用户、编辑属性、重置密码、CSV 导入、关于 等对话框
 │  ├─ icons/                   # 域 / OU / 容器 / 用户图标
 │  ├─ app.ico
 │  ├─ build.cmd
 │  └─ build.ps1
 ├─ tests/
-│  └─ ADConsoleWpf.Tests.ps1   # 逻辑层自动化测试
+│  ├─ ADConsoleWpf.Tests.ps1       # 逻辑层自动化测试
+│  └─ ADConsole.Integration.ps1    # 只读集成冒烟（需真实域）
 ├─ docs/
 │  ├─ ROADMAP.md               # 待办与进度
 │  └─ releases/                # 各版本发布说明
+├─ .github/workflows/build.yml # CI：构建 + 测试
 ├─ .editorconfig
 ├─ .gitattributes
 ├─ .gitignore
