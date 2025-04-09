@@ -798,6 +798,7 @@ Assert-True "列表支持多选"             ($mwXamlSrc -match 'SelectionMode="
 Assert-True "启用/禁用支持批量"        ($mwSrc -match 'SelectedUsers\(\)' -and $mwSrc -match 'foreach \(AdObject u in users\)')
 Assert-True "移动支持批量"             ($mwSrc -match '批量移动对象' -and $mwSrc -match 'SelectedObjects\(\)')
 Assert-True "F5 快捷键已绑定"          ($mwSrc -match 'MainWindow_PreviewKeyDown' -and $mwSrc -match 'Key\.F5')
+Assert-True "查询失败可切换域控重试"   ($adSrc -match 'SwitchToAnotherDc' -and $adSrc -match 'CreateSearcher[\s\S]{0,500}SwitchToAnotherDc')
 
 # 原始属性编辑器
 $rawDlgSrc = Get-Content (Join-Path $uiRoot 'Dialogs\RawAttributeDialog.cs') -Raw -Encoding UTF8

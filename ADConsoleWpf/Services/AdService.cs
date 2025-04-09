@@ -219,9 +219,43 @@ namespace ADConsole.Services
             foreach (OuTreeNode c in node.Children) SortTree(c);
         }
 
+        /// <summary>切换到另一台域控；找不到可用的其它 DC 时返回 false</summary>
+        public bool SwitchToAnotherDc()
+        {
+            try
+            {
+                foreach (string h in GetDcHosts())
+                {
+                    if (string.IsNullOrEmpty(h)) continue;
+                    string ip = ResolveLdapHost(h);
+                    if (!string.Equals(ip, _ldapHost, StringComparison.OrdinalIgnoreCase))
+                    {
+                        _ldapHost = ip;
+                        AppLog.Write("已切换域控：" + h + " (" + ip + ")");
+                        return true;
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                AppLog.Write("切换域控失败", ex);
+            }
+            return false;
+        }
+
         private DirectorySearcher CreateSearcher(string baseDn)
         {
-            DirectoryEntry root = Bind(baseDn);
+            DirectoryEntry root;
+            try
+            {
+                root = Bind(baseDn);
+            }
+            catch
+            {
+                // 首选域控不可用时，换一台 DC 重试一次
+                if (!SwitchToAnotherDc()) throw;
+                root = Bind(baseDn);
+            }
             DirectorySearcher s = new DirectorySearcher(root);
             s.PageSize = 1000;           // 分页，避免超过单次查询上限
             s.SizeLimit = 0;
