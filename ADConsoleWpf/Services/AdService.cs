@@ -47,7 +47,20 @@ namespace ADConsole.Services
             // 且原实现遍历 CN=Partitions 取 NetBIOS 名还会额外拖慢首次查询。
             _ldapHost = ResolveLdapHost(cred.Domain);
 
-            using (DirectoryEntry rootDse = BindDns("RootDSE"))
+            DirectoryEntry rootDse = null;
+            try
+            {
+                rootDse = BindDns("RootDSE");
+            }
+            catch (Exception ex)
+            {
+                // 首选域控不可用时，退回域名让 AD 定位器重新发现一台可用 DC
+                AppLog.Write("首选域控连接失败，改用域名重新发现", ex);
+                _ldapHost = _domainDns;
+                rootDse = BindDns("RootDSE");
+            }
+
+            using (rootDse)
             {
                 _rootDn = Convert.ToString(rootDse.Properties["defaultNamingContext"].Value);
                 string configDn = Convert.ToString(rootDse.Properties["configurationNamingContext"].Value);
