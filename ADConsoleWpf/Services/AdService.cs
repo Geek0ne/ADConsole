@@ -903,6 +903,43 @@ namespace ADConsole.Services
             }
         }
 
+        /// <summary>
+        /// 读取旧版 LAPS 本地管理员密码（ms-Mcs-AdmPwd）。
+        /// 用 Base 搜索而不是 RefreshCache：未安装 LAPS 架构时不会整体报错。
+        /// 无权限或未启用时返回 null。
+        /// </summary>
+        public string GetLapsPassword(string dn)
+        {
+            if (string.IsNullOrEmpty(dn)) return null;
+            try
+            {
+                using (DirectorySearcher s = CreateSearcher(dn))
+                {
+                    s.Filter = "(objectClass=*)";
+                    s.SearchScope = SearchScope.Base;
+                    s.PropertiesToLoad.AddRange(new string[] {
+                        "ms-Mcs-AdmPwd", "ms-Mcs-AdmPwdExpirationTime" });
+
+                    SearchResult r = s.FindOne();
+                    if (r == null) return null;
+                    string pwd = GetStr(r, "ms-Mcs-AdmPwd");
+                    if (string.IsNullOrEmpty(pwd)) return null;
+
+                    long exp = GetLong(r, "ms-Mcs-AdmPwdExpirationTime");
+                    if (exp > 0) LastLapsExpiration = DateTime.FromFileTimeUtc(exp).ToLocalTime();
+                    return pwd;
+                }
+            }
+            catch (Exception ex)
+            {
+                AppLog.Write("读取 LAPS 密码失败", ex);
+                return null;
+            }
+        }
+
+        /// <summary>最近一次读取到的 LAPS 密码到期时间（本地时间）</summary>
+        public DateTime? LastLapsExpiration { get; private set; }
+
         /// <summary>递归删除对象及其全部子对象（仅用于明确要删整棵子树的场景）</summary>
         public void DeleteTree(string dn)
         {

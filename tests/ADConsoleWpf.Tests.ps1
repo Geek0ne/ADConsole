@@ -800,6 +800,8 @@ Assert-True "移动支持批量"             ($mwSrc -match '批量移动对象'
 Assert-True "F5 快捷键已绑定"          ($mwSrc -match 'MainWindow_PreviewKeyDown' -and $mwSrc -match 'Key\.F5')
 Assert-True "查询失败可切换域控重试"   ($adSrc -match 'SwitchToAnotherDc' -and $adSrc -match 'CreateSearcher[\s\S]{0,500}SwitchToAnotherDc')
 Assert-True "登录失败可重新发现域控"   ($adSrc -match '首选域控连接失败')
+Assert-True "可读取 LAPS 密码"         ($adSrc -match 'GetLapsPassword' -and $adSrc -match 'ms-Mcs-AdmPwd')
+Assert-True "LAPS 菜单已接入"          ($mwSrc -match '查看 LAPS 密码' -and $mwSrc -match 'Menu_LapsPassword')
 
 # 原始属性编辑器
 $rawDlgSrc = Get-Content (Join-Path $uiRoot 'Dialogs\RawAttributeDialog.cs') -Raw -Encoding UTF8

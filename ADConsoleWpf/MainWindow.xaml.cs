@@ -1194,6 +1194,7 @@ namespace ADConsole
             _rowMenu.Items.Add(MakeMenuItem("查看属性", ShowDetailsMenu));
             _rowMenu.Items.Add(MakeMenuItem("复制 DN", Menu_CopyDn));
             _rowMenu.Items.Add(MakeMenuItem("复制登录名", Menu_CopySam));
+            _rowMenu.Items.Add(MakeMenuItem("查看 LAPS 密码…", Menu_LapsPassword));
 
             MenuItem mEdit = MakeMenuItem("编辑属性…", Menu_EditUser);
             mEdit.SetBinding(MenuItem.IsEnabledProperty, new System.Windows.Data.Binding("CanWrite"));
@@ -1277,6 +1278,38 @@ namespace ADConsole
         {
             AdObject o = Selected;
             if (o != null) CopyToClipboard(o.SamAccountName, "登录名");
+        }
+
+        /// <summary>读取并显示 LAPS 本地管理员密码（只读）</summary>
+        private void Menu_LapsPassword(object sender, RoutedEventArgs e)
+        {
+            AdObject o = Selected;
+            if (o == null) return;
+            if (o.Kind != AdKind.Computer)
+            {
+                MessageBox.Show(this, "LAPS 密码只适用于计算机对象。", "LAPS",
+                    MessageBoxButton.OK, MessageBoxImage.Information);
+                return;
+            }
+
+            string pwd = _svc.GetLapsPassword(o.DistinguishedName);
+            if (string.IsNullOrEmpty(pwd))
+            {
+                MessageBox.Show(this, "未读取到 LAPS 密码。\n\n可能原因：未部署 LAPS、该对象未启用，或当前账户没有读取权限。",
+                    "LAPS", MessageBoxButton.OK, MessageBoxImage.Information);
+                return;
+            }
+
+            try { Clipboard.SetText(pwd); }
+            catch (Exception ex) { AppLog.Write("复制 LAPS 密码失败", ex); }
+
+            MessageBox.Show(this,
+                "计算机：" + o.Name + "\n\n本地管理员密码：" + pwd +
+                (_svc.LastLapsExpiration.HasValue
+                    ? "\n到期时间：" + _svc.LastLapsExpiration.Value.ToString("yyyy-MM-dd HH:mm")
+                    : "") +
+                "\n\n密码已复制到剪贴板。",
+                "LAPS", MessageBoxButton.OK, MessageBoxImage.Information);
         }
 
         private void CopyToClipboard(string value, string label)
