@@ -940,6 +940,45 @@ namespace ADConsole.Services
         /// <summary>最近一次读取到的 LAPS 密码到期时间（本地时间）</summary>
         public DateTime? LastLapsExpiration { get; private set; }
 
+        /// <summary>
+        /// 列出回收站中被删除的对象（只读，需要管理员或相应权限）。
+        /// 通过 Tombstone 搜索 CN=Deleted Objects 容器。
+        /// </summary>
+        public List<AdObject> GetDeletedObjects(int max)
+        {
+            List<AdObject> list = new List<AdObject>();
+            if (max < 1) max = 200;
+
+            try
+            {
+                using (DirectorySearcher s = CreateSearcher("CN=Deleted Objects," + _rootDn))
+                {
+                    s.Filter = "(isDeleted=TRUE)";
+                    s.SearchScope = SearchScope.Subtree;
+                    s.Tombstone = true;
+                    s.PropertiesToLoad.AddRange(new string[] {
+                        "distinguishedName", "name", "lastKnownParent", "whenChanged" });
+
+                    foreach (SearchResult r in s.FindAll())
+                    {
+                        if (list.Count >= max) break;
+                        AdObject o = new AdObject();
+                        o.Kind = AdKind.Container;
+                        o.Name = GetStr(r, "name");
+                        o.DistinguishedName = GetStr(r, "distinguishedName");
+                        o.Description = "原位置：" + (GetStr(r, "lastKnownParent") ?? "未知");
+                        o.WhenChanged = GetDate(r, "whenChanged");
+                        list.Add(o);
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                AppLog.Write("枚举回收站失败", ex);
+            }
+            return list;
+        }
+
         /// <summary>递归删除对象及其全部子对象（仅用于明确要删整棵子树的场景）</summary>
         public void DeleteTree(string dn)
         {
