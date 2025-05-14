@@ -44,6 +44,8 @@ namespace ADConsole.Services
         public string SamAccountName { get; set; }
         public string ObjectClass { get; set; }
         public string Description { get; set; }
+        /// <summary>被删除对象的原父容器 DN（回收站还原用）</summary>
+        public string LastKnownParent { get; set; }
         public bool Enabled { get; set; }
         public DateTime? WhenCreated { get; set; }
         public DateTime? WhenChanged { get; set; }

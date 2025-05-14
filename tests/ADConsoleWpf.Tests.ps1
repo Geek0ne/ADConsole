@@ -803,6 +803,9 @@ Assert-True "登录失败可重新发现域控"   ($adSrc -match '首选域控�
 Assert-True "可读取 LAPS 密码"         ($adSrc -match 'GetLapsPassword' -and $adSrc -match 'ms-Mcs-AdmPwd')
 Assert-True "LAPS 菜单已接入"          ($mwSrc -match '查看 LAPS 密码' -and $mwSrc -match 'Menu_LapsPassword')
 Assert-True "可枚举回收站对象"         ($adSrc -match 'GetDeletedObjects' -and $adSrc -match 'Tombstone = true')
+Assert-True "服务层可还原删除对象"     ($adSrc -match 'RestoreDeletedObject' -and $adSrc -match 'MoveTo\(parent')
+Assert-True "存在回收站界面"           (Test-Path (Join-Path $uiRoot 'Dialogs\RecycleBinDialog.cs'))
+Assert-True "工具菜单含回收站"         ($mwXamlSrc -match 'Menu_RecycleBin')
 
 # 原始属性编辑器
 $rawDlgSrc = Get-Content (Join-Path $uiRoot 'Dialogs\RawAttributeDialog.cs') -Raw -Encoding UTF8

@@ -966,7 +966,8 @@ namespace ADConsole.Services
                         o.Kind = AdKind.Container;
                         o.Name = GetStr(r, "name");
                         o.DistinguishedName = GetStr(r, "distinguishedName");
-                        o.Description = "原位置：" + (GetStr(r, "lastKnownParent") ?? "未知");
+                        o.LastKnownParent = GetStr(r, "lastKnownParent");
+                        o.Description = "原位置：" + (o.LastKnownParent ?? "未知");
                         o.WhenChanged = GetDate(r, "whenChanged");
                         list.Add(o);
                     }
@@ -977,6 +978,24 @@ namespace ADConsole.Services
                 AppLog.Write("枚举回收站失败", ex);
             }
             return list;
+        }
+
+        /// <summary>
+        /// 从回收站还原对象：把墓碑对象移回活动容器（AD 的 ModifyDN 即还原语义）。
+        /// 需要回收站权限；生产环境请先在测试域验证。
+        /// </summary>
+        public void RestoreDeletedObject(string deletedDn, string targetParentDn, string newName)
+        {
+            if (string.IsNullOrEmpty(deletedDn) || string.IsNullOrEmpty(targetParentDn))
+                throw new ArgumentException("对象 DN 与目标容器 DN 不能为空。");
+            if (string.IsNullOrWhiteSpace(newName))
+                throw new ArgumentException("新名称不能为空。");
+
+            using (DirectoryEntry tombstone = Bind(deletedDn))
+            using (DirectoryEntry parent = Bind(targetParentDn))
+            {
+                tombstone.MoveTo(parent, "CN=" + EscapeRdn(newName.Trim()));
+            }
         }
 
         /// <summary>递归删除对象及其全部子对象（仅用于明确要删整棵子树的场景）</summary>

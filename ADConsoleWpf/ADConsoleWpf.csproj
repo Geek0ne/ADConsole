@@ -140,6 +140,7 @@
     <Compile Include="Dialogs\AboutDialog.cs" />
     <Compile Include="Dialogs\InputDialog.cs" />
     <Compile Include="Dialogs\RawAttributeDialog.cs" />
+    <Compile Include="Dialogs\RecycleBinDialog.cs" />
     <Compile Include="Dialogs\OuPickerDialog.cs" />
     <Compile Include="Dialogs\NewUserDialog.xaml.cs">
       <DependentUpon>NewUserDialog.xaml</DependentUpon>

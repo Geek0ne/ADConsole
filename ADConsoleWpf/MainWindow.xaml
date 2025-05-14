@@ -62,6 +62,7 @@
                           IsEnabled="{Binding CanWrite}"/>
                 <MenuItem Header="密码到期提醒(_W)..." Click="Menu_PasswordExpiry"/>
                 <MenuItem Header="登录历史查询(_L)..." Click="Menu_LoginHistory"/>
+                <MenuItem Header="回收站(_R)..." Click="Menu_RecycleBin"/>
                 <Separator/>
                 <MenuItem Header="重新连接(_R)" Click="Menu_Reconnect"/>
             </MenuItem>

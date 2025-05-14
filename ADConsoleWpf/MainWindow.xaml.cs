@@ -1178,6 +1178,14 @@ namespace ADConsole
             dlg.ShowDialog();
         }
 
+        private void Menu_RecycleBin(object sender, RoutedEventArgs e)
+        {
+            RecycleBinDialog dlg = new RecycleBinDialog(_svc);
+            dlg.Owner = this;
+            dlg.ShowDialog();
+            LoadObjects();
+        }
+
         private void Menu_LoginHistory(object sender, RoutedEventArgs e)
         {
             LoginHistoryDialog dlg = new LoginHistoryDialog(_svc);
