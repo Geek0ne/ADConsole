@@ -82,10 +82,15 @@
 ## 环境要求
 
 - Windows 10 / Windows 11（或 Windows Server 2012 及以上）
-- .NET Framework **4.8**
+- **.NET Framework 4.8**（运行必需）
+  - Windows 10 1903+ 与 Windows 11 通常已内置；Windows 7 SP1 / 8.1 / 早期 Win10 需单独安装
+  - 官方下载：https://dotnet.microsoft.com/download/dotnet-framework/net48
 - 已加入目标域，或能通过网络访问域控的 LDAP 端口（389）
 - 读操作：普通域账户即可
 - 写操作：需要相应 OU 的委派权限或域管理员权限
+
+> 程序为框架依赖发布（单个 `ADConsole.exe`），不打包运行时。
+> 若目标机器缺少 .NET Framework 4.8，请先安装上面的官方运行时。
 
 ## 构建
 
