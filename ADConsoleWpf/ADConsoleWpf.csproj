@@ -18,6 +18,8 @@
     <AutoGenerateBindingRedirects>true</AutoGenerateBindingRedirects>
     <!-- exe 文件图标（桌面 / 资源管理器显示） -->
     <ApplicationIcon>app.ico</ApplicationIcon>
+    <!-- 高 DPI 感知（PerMonitorV2） -->
+    <ApplicationManifest>app.manifest</ApplicationManifest>
   </PropertyGroup>
 
   <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Release|x64' ">

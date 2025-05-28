@@ -105,6 +105,7 @@
                     <ComboBoxItem Content="LDAP 过滤器"/>
                 </ComboBox>
                 <Button Content="查询" Click="Menu_Search" Margin="6,0,0,0"/>
+                <Button Content="清空" Click="ClearSearch_Click" Margin="6,0,0,0"/>
                 <Separator/>
                 <CheckBox x:Name="RecursiveBox" Content="递归搜索子容器" IsChecked="True"
                           VerticalAlignment="Center" Margin="6,0,0,0"/>

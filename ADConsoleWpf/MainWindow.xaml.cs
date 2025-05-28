@@ -418,9 +418,12 @@ namespace ADConsole
             MemberGrid.ItemsSource = null;
             MemberOfGrid.ItemsSource = null;
 
-            SetStatus(truncated
-                ? "结果过多，仅显示前 " + AdService.MaxSearchResults + " 个对象，请缩小搜索范围或取消勾选“包含子容器”"
-                : "共 " + list.Count + " 个对象");
+            if (truncated)
+                SetStatus("结果过多，仅显示前 " + AdService.MaxSearchResults + " 个对象，请缩小搜索范围或取消勾选“包含子容器”");
+            else if (list.Count == 0)
+                SetStatus("没有匹配的对象");
+            else
+                SetStatus("共 " + list.Count + " 个对象");
         }
 
         private void SetMode(AdKind kind)
@@ -477,10 +480,20 @@ namespace ADConsole
 
         private void ObjectGrid_SelectionChanged(object sender, SelectionChangedEventArgs e)
         {
+            int n = ObjectGrid.SelectedItems.Count;
+            if (n > 1) SetStatus("已选 " + n + " 项：可批量启用/禁用或移动");
+
             AdObject o = Selected;
             RefreshWriteGate(o != null
                 ? o.DistinguishedName
                 : (_currentNode == null ? null : _currentNode.DistinguishedName));
+        }
+
+        /// <summary>清空搜索条件并重新加载当前容器</summary>
+        private void ClearSearch_Click(object sender, RoutedEventArgs e)
+        {
+            SearchBox.Text = "";
+            LoadObjects();
         }
 
         private void ObjectGrid_DoubleClick(object sender, MouseButtonEventArgs e)
