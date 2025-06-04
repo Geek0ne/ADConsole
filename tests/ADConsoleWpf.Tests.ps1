@@ -803,6 +803,9 @@ Assert-True "空结果有提示"            ($mwSrc -match '没有匹配的对�
 Assert-True "多选显示已选数量"        ($mwSrc -match '已选 ')
 $dpiSrc = Get-Content (Join-Path $uiRoot 'app.manifest') -Raw -Encoding UTF8
 Assert-True "启用高 DPI 感知"         ($dpiSrc -match 'PerMonitorV2')
+Assert-True "OU 树有右键菜单"         ($mwXamlSrc -match 'TreeOu_RightClick' -and $mwSrc -match 'TreeOu.ContextMenu')
+Assert-True "树菜单含新建/重命名/移动" ($mwSrc -match '新建用户…' -and $mwSrc -match '重命名…' -and $mwSrc -match '移动到 OU…')
+Assert-True "树节点可查看属性"         ($mwSrc -match 'Menu_TreeProperties' -and $mwSrc -match 'RawAttributeDialog')
 Assert-True "查询失败可切换域控重试"   ($adSrc -match 'SwitchToAnotherDc' -and $adSrc -match 'CreateSearcher[\s\S]{0,500}SwitchToAnotherDc')
 Assert-True "登录失败可重新发现域控"   ($adSrc -match '首选域控连接失败')
 Assert-True "可读取 LAPS 密码"         ($adSrc -match 'GetLapsPassword' -and $adSrc -match 'ms-Mcs-AdmPwd')

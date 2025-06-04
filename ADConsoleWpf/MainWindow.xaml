@@ -157,7 +157,7 @@
 
             <!-- 左：OU 树 -->
             <GroupBox Grid.Column="0" Header="组织单位" Padding="4">
-                <TreeView x:Name="TreeOu" SelectedItemChanged="TreeOu_Selected" BorderThickness="0"/>
+                <TreeView x:Name="TreeOu" MouseRightButtonUp="TreeOu_RightClick" SelectedItemChanged="TreeOu_Selected" BorderThickness="0"/>
             </GroupBox>
 
             <GridSplitter Grid.Column="1" Width="4" HorizontalAlignment="Center"

@@ -358,6 +358,119 @@ namespace ADConsole
             LoadObjects();
         }
 
+        /// <summary>右键时选中鼠标所在节点，符合使用习惯</summary>
+        private void TreeOu_RightClick(object sender, MouseButtonEventArgs e)
+        {
+            DependencyObject src = e.OriginalSource as DependencyObject;
+            TreeViewItem item = FindVisualParent<TreeViewItem>(src);
+            if (item != null)
+            {
+                item.IsSelected = true;
+                item.Focus();
+            }
+        }
+
+        private void Menu_TreeProperties(object sender, RoutedEventArgs e)
+        {
+            OuTreeNode n = _currentNode;
+            if (n == null) return;
+
+            AdObject o = new AdObject();
+            o.Kind = n.Kind;
+            o.Name = n.Title;
+            o.DistinguishedName = n.DistinguishedName;
+
+            RawAttributeDialog dlg = new RawAttributeDialog(_svc, o,
+                _effectiveLevel != PermissionLevel.ReadOnly);
+            dlg.Owner = this;
+            dlg.ShowDialog();
+        }
+
+        private async void Menu_TreeRename(object sender, RoutedEventArgs e)
+        {
+            OuTreeNode n = _currentNode;
+            if (n == null) return;
+            if (n.Kind == AdKind.Domain ||
+                string.Equals(n.DistinguishedName, _svc.RootDn, StringComparison.OrdinalIgnoreCase))
+            {
+                MessageBox.Show(this, "域根不能重命名。", "重命名",
+                    MessageBoxButton.OK, MessageBoxImage.Information);
+                return;
+            }
+
+            string name = InputDialog.Prompt(this, "重命名", "新名称（CN）：", n.Title,
+                "只修改对象名称（CN），不会修改其它属性。");
+            if (string.IsNullOrEmpty(name) || name == n.Title) return;
+
+            if (await RunWriteAsync("重命名对象", delegate
+                {
+                    _svc.RenameObject(n.DistinguishedName, name);
+                }))
+            {
+                ReloadTree();
+            }
+        }
+
+        private async void Menu_TreeMove(object sender, RoutedEventArgs e)
+        {
+            OuTreeNode n = _currentNode;
+            if (n == null || _treeRoot == null) return;
+            if (n.Kind == AdKind.Domain ||
+                string.Equals(n.DistinguishedName, _svc.RootDn, StringComparison.OrdinalIgnoreCase))
+            {
+                MessageBox.Show(this, "域根不能移动。", "移动",
+                    MessageBoxButton.OK, MessageBoxImage.Information);
+                return;
+            }
+
+            OuPickerDialog dlg = new OuPickerDialog(_treeRoot,
+                AdService.RemoveFirstRdn(n.DistinguishedName));
+            dlg.Owner = this;
+            if (dlg.ShowDialog() != true || string.IsNullOrEmpty(dlg.SelectedDn)) return;
+
+            // 不能移动到自身或自己的子容器
+            if (string.Equals(dlg.SelectedDn, n.DistinguishedName, StringComparison.OrdinalIgnoreCase) ||
+                dlg.SelectedDn.EndsWith("," + n.DistinguishedName, StringComparison.OrdinalIgnoreCase))
+            {
+                MessageBox.Show(this, "不能把对象移动到自身或其子容器中。", "移动",
+                    MessageBoxButton.OK, MessageBoxImage.Warning);
+                return;
+            }
+
+            if (await RunWriteAsync("移动对象", delegate
+                {
+                    _svc.MoveObject(n.DistinguishedName, dlg.SelectedDn);
+                }))
+            {
+                ReloadTree();
+            }
+        }
+
+        private void Menu_TreeCopyDn(object sender, RoutedEventArgs e)
+        {
+            OuTreeNode n = _currentNode;
+            if (n != null) CopyToClipboard(n.DistinguishedName, "DN");
+        }
+
+        /// <summary>重命名/移动后重建 OU 树</summary>
+        private async void ReloadTree()
+        {
+            try
+            {
+                OuTreeNode tree = await Task.Run(delegate { return _svc.BuildOuTree(); });
+                _treeRoot = tree;
+                TreeOu.Items.Clear();
+                TreeOu.Items.Add(MakeNode(tree));
+                if (TreeOu.Items.Count > 0) ((TreeViewItem)TreeOu.Items[0]).IsSelected = true;
+                LoadObjects();
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(this, "刷新目录树失败：\n\n" + AdError.Describe(ex),
+                    "AD 控制台", MessageBoxButton.OK, MessageBoxImage.Error);
+            }
+        }
+
         // ---------------- 列表 ----------------
 
         private async void LoadObjects()
@@ -1268,6 +1381,19 @@ namespace ADConsole
             _rowMenu.Items.Add(MakeMenuItem("刷新", Menu_Refresh));
 
             ObjectGrid.ContextMenu = _rowMenu;
+
+            // 左侧 OU 树的右键菜单（与系统 AD 控制台的操作对齐）
+            ContextMenu treeMenu = new ContextMenu();
+            treeMenu.Items.Add(MakeMenuItem("新建用户…", Menu_NewUser));
+            treeMenu.Items.Add(MakeMenuItem("新建组…", Menu_NewGroup));
+            treeMenu.Items.Add(new Separator());
+            treeMenu.Items.Add(MakeMenuItem("查看属性…", Menu_TreeProperties));
+            treeMenu.Items.Add(MakeMenuItem("重命名…", Menu_TreeRename));
+            treeMenu.Items.Add(MakeMenuItem("移动到 OU…", Menu_TreeMove));
+            treeMenu.Items.Add(MakeMenuItem("复制 DN", Menu_TreeCopyDn));
+            treeMenu.Items.Add(new Separator());
+            treeMenu.Items.Add(MakeMenuItem("刷新", Menu_Refresh));
+            TreeOu.ContextMenu = treeMenu;
 
             // “所属组”列表：直接从用户侧把对象移出某个组
             ContextMenu memberOfMenu = new ContextMenu();
