@@ -465,6 +465,11 @@ namespace ADConsole.Services
 
                 o.PasswordLastSet = FileTimeOrNull(GetLong(r, "pwdLastSet"));
                 o.LastLogonApprox = FileTimeOrNull(GetLong(r, "lastLogonTimestamp"));
+
+                long ae = GetLong(r, "accountExpires");
+                o.AccountExpires = (ae > 0 && ae != long.MaxValue)
+                    ? (DateTime?)DateTime.FromFileTimeUtc(ae).ToLocalTime()
+                    : null;
             }
             else if (kind == AdKind.Group)
             {
@@ -995,6 +1000,19 @@ namespace ADConsole.Services
             using (DirectoryEntry parent = Bind(targetParentDn))
             {
                 tombstone.MoveTo(parent, "CN=" + EscapeRdn(newName.Trim()));
+            }
+        }
+
+        /// <summary>设置账户到期时间；传 null 表示永不过期</summary>
+        public void SetAccountExpires(string dn, DateTime? expires)
+        {
+            using (DirectoryEntry e = Bind(dn))
+            {
+                // accountExpires：0 或 long.MaxValue 表示永不过期，否则为 FILETIME(UTC)
+                e.Properties["accountExpires"].Value = expires.HasValue
+                    ? (object)expires.Value.ToUniversalTime().ToFileTimeUtc()
+                    : (object)0L;
+                e.CommitChanges();
             }
         }
 

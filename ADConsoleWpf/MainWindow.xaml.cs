@@ -1329,6 +1329,7 @@ namespace ADConsole
             _rowMenu.Items.Add(MakeMenuItem("复制 DN", Menu_CopyDn));
             _rowMenu.Items.Add(MakeMenuItem("复制登录名", Menu_CopySam));
             _rowMenu.Items.Add(MakeMenuItem("查看 LAPS 密码…", Menu_LapsPassword));
+            _rowMenu.Items.Add(MakeMenuItem("设置到期时间…", Menu_SetExpiry));
 
             MenuItem mEdit = MakeMenuItem("编辑属性…", Menu_EditUser);
             mEdit.SetBinding(MenuItem.IsEnabledProperty, new System.Windows.Data.Binding("CanWrite"));
@@ -1425,6 +1426,25 @@ namespace ADConsole
         {
             AdObject o = Selected;
             if (o != null) CopyToClipboard(o.SamAccountName, "登录名");
+        }
+
+        /// <summary>设置用户账户到期时间（可清除为永不过期）</summary>
+        private async void Menu_SetExpiry(object sender, RoutedEventArgs e)
+        {
+            AdObject o = Selected;
+            if (o == null || o.Kind != AdKind.User) { ShowSelectUser(); return; }
+
+            AccountExpiryDialog dlg = new AccountExpiryDialog(o.DisplayNameOrName, o.AccountExpires);
+            dlg.Owner = this;
+            if (dlg.ShowDialog() != true) return;
+
+            if (await RunWriteAsync("设置账户到期时间", delegate
+                {
+                    _svc.SetAccountExpires(o.DistinguishedName, dlg.Expiry);
+                }))
+            {
+                LoadObjects();
+            }
         }
 
         /// <summary>读取并显示 LAPS 本地管理员密码（只读）</summary>

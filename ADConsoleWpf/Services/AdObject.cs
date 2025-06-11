@@ -70,6 +70,8 @@ namespace ADConsole.Services
         public bool PasswordExpired { get; set; }
         public bool ChangePasswordAtLogon { get; set; }
         public DateTime? LastBadPasswordAttempt { get; set; }
+        /// <summary>账户到期时间；null 表示永不过期</summary>
+        public DateTime? AccountExpires { get; set; }
 
         // 组
         public string GroupCategory { get; set; }
