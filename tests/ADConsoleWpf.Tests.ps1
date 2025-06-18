@@ -798,6 +798,8 @@ Assert-True "列表支持多选"             ($mwXamlSrc -match 'SelectionMode="
 Assert-True "启用/禁用支持批量"        ($mwSrc -match 'SelectedUsers\(\)' -and $mwSrc -match 'foreach \(AdObject u in users\)')
 Assert-True "移动支持批量"             ($mwSrc -match '批量移动对象' -and $mwSrc -match 'SelectedObjects\(\)')
 Assert-True "F5 快捷键已绑定"          ($mwSrc -match 'MainWindow_PreviewKeyDown' -and $mwSrc -match 'Key\.F5')
+Assert-True "列表快捷键已绑定"        ($mwSrc -match 'Key\.Enter' -and $mwSrc -match 'Key\.Delete' -and $mwSrc -match 'ModifierKeys\.Control')
+Assert-True "快捷键不干扰输入框"      ($mwSrc -match 'IsKeyboardFocusWithin')
 Assert-True "工具栏可清空搜索"        ($mwXamlSrc -match 'ClearSearch_Click')
 Assert-True "空结果有提示"            ($mwSrc -match '没有匹配的对象')
 Assert-True "多选显示已选数量"        ($mwSrc -match '已选 ')

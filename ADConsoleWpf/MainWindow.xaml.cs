@@ -116,12 +116,36 @@ namespace ADConsole
             InitializeDirectoryAsync();
         }
 
-        /// <summary>快捷键：F5 刷新当前容器（与工具栏提示一致）</summary>
+        /// <summary>快捷键：F5 刷新；列表内 Enter 查看属性、Delete 删除、Ctrl+C 复制 DN</summary>
         private void MainWindow_PreviewKeyDown(object sender, KeyEventArgs e)
         {
             if (e.Key == Key.F5)
             {
                 Menu_Refresh(null, null);
+                e.Handled = true;
+                return;
+            }
+
+            // 只在列表获得焦点时处理，避免干扰搜索框等输入控件
+            if (!ObjectGrid.IsKeyboardFocusWithin) return;
+
+            AdObject o = Selected;
+            if (o == null) return;
+
+            if (e.Key == Key.Enter)
+            {
+                ShowDetails(o);
+                e.Handled = true;
+            }
+            else if (e.Key == Key.Delete)
+            {
+                if (o.Kind == AdKind.Computer) Menu_CompDelete(null, null);
+                else if (o.Kind == AdKind.User) Menu_DeleteUser(null, null);
+                e.Handled = true;
+            }
+            else if (e.Key == Key.C && Keyboard.Modifiers == ModifierKeys.Control)
+            {
+                CopyToClipboard(o.DistinguishedName, "DN");
                 e.Handled = true;
             }
         }
