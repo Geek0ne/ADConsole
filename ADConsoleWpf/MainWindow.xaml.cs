@@ -113,7 +113,59 @@ namespace ADConsole
         private void MainWindow_Loaded(object sender, RoutedEventArgs e)
         {
             Loaded -= MainWindow_Loaded;
+            ApplyUiSettings();
             InitializeDirectoryAsync();
+        }
+
+        /// <summary>恢复上次的窗口大小、查看类型与列开关</summary>
+        private void ApplyUiSettings()
+        {
+            Dictionary<string, string> s = UiSettings.Load();
+            string v;
+
+            if (s.TryGetValue("WindowState", out v) && v == "Maximized")
+            {
+                WindowState = WindowState.Maximized;
+            }
+            else
+            {
+                int n;
+                if (s.TryGetValue("Width", out v) && int.TryParse(v, out n) &&
+                    n >= MinWidth && n <= SystemParameters.WorkArea.Width) Width = n;
+                if (s.TryGetValue("Height", out v) && int.TryParse(v, out n) &&
+                    n >= MinHeight && n <= SystemParameters.WorkArea.Height) Height = n;
+            }
+
+            if (s.TryGetValue("Kind", out v))
+            {
+                int i;
+                if (int.TryParse(v, out i) && i >= 0 && i < KindBox.Items.Count) KindBox.SelectedIndex = i;
+            }
+            ShowDeptBox.IsChecked = s.ContainsKey("ShowDept") && s["ShowDept"] == "1";
+            ShowTitleBox.IsChecked = s.ContainsKey("ShowTitle") && s["ShowTitle"] == "1";
+        }
+
+        /// <summary>退出时保存界面状态</summary>
+        private void SaveUiSettings()
+        {
+            Dictionary<string, string> s = new Dictionary<string, string>();
+            Rect bounds = WindowState == WindowState.Normal
+                ? new Rect(Left, Top, Width, Height)
+                : RestoreBounds;
+
+            s["WindowState"] = WindowState == WindowState.Maximized ? "Maximized" : "Normal";
+            s["Width"] = bounds.Width.ToString("0");
+            s["Height"] = bounds.Height.ToString("0");
+            s["Kind"] = KindBox.SelectedIndex.ToString();
+            s["ShowDept"] = ShowDeptBox.IsChecked == true ? "1" : "0";
+            s["ShowTitle"] = ShowTitleBox.IsChecked == true ? "1" : "0";
+            UiSettings.Save(s);
+        }
+
+        protected override void OnClosing(System.ComponentModel.CancelEventArgs e)
+        {
+            SaveUiSettings();
+            base.OnClosing(e);
         }
 
         /// <summary>快捷键：F5 刷新；列表内 Enter 查看属性、Delete 删除、Ctrl+C 复制 DN</summary>
