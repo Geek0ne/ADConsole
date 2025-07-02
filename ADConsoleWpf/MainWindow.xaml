@@ -235,6 +235,12 @@
                                             <Setter TargetName="Warn" Property="Background" Value="#FFEF6C00"/>
                                             <Setter TargetName="Status" Property="Foreground" Value="#FFEF6C00"/>
                                         </DataTrigger>
+                                        <DataTrigger Binding="{Binding StatusText}" Value="正常">
+                                            <Setter TargetName="Status" Property="Foreground" Value="#FF2E7D32"/>
+                                        </DataTrigger>
+                                        <DataTrigger Binding="{Binding StatusText}" Value="已启用">
+                                            <Setter TargetName="Status" Property="Foreground" Value="#FF2E7D32"/>
+                                        </DataTrigger>
                                     </DataTemplate.Triggers>
                                 </DataTemplate>
                             </DataGridTemplateColumn.CellTemplate>
