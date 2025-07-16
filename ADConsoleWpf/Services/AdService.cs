@@ -1016,6 +1016,64 @@ namespace ADConsole.Services
             }
         }
 
+        /// <summary>列出细粒度密码策略（PSO）；无权限或无配置时返回空列表</summary>
+        public List<PsoInfo> GetPsos()
+        {
+            List<PsoInfo> list = new List<PsoInfo>();
+            string container = "CN=Password Settings Container,CN=System," + _rootDn;
+
+            try
+            {
+                using (DirectorySearcher s = CreateSearcher(container))
+                {
+                    s.Filter = "(objectClass=msDS-PasswordSettings)";
+                    s.SearchScope = SearchScope.OneLevel;
+                    s.PropertiesToLoad.AddRange(new string[] {
+                        "name", "msDS-PasswordSettingsPrecedence", "msDS-MinimumPasswordLength",
+                        "msDS-PasswordComplexityEnabled", "msDS-PasswordHistoryLength",
+                        "msDS-MaximumPasswordAge", "msDS-MinimumPasswordAge",
+                        "msDS-LockoutThreshold", "msDS-LockoutDuration", "msDS-PSOAppliesTo" });
+
+                    foreach (SearchResult r in s.FindAll())
+                    {
+                        PsoInfo p = new PsoInfo();
+                        p.Name = GetStr(r, "name");
+                        p.Precedence = GetInt(r, "msDS-PasswordSettingsPrecedence");
+                        p.MinLength = GetInt(r, "msDS-MinimumPasswordLength");
+                        p.Complexity = GetInt(r, "msDS-PasswordComplexityEnabled") != 0;
+                        p.History = GetInt(r, "msDS-PasswordHistoryLength");
+                        p.MaxAgeDays = TimeSpan.FromTicks(-GetLong(r, "msDS-MaximumPasswordAge")).TotalDays;
+                        p.MinAgeDays = TimeSpan.FromTicks(-GetLong(r, "msDS-MinimumPasswordAge")).TotalDays;
+                        p.LockoutThreshold = GetInt(r, "msDS-LockoutThreshold");
+                        p.LockoutMinutes = TimeSpan.FromTicks(-GetLong(r, "msDS-LockoutDuration")).TotalMinutes;
+                        p.AppliesTo = DescribeAppliesTo(r);
+                        list.Add(p);
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                AppLog.Write("读取 PSO 失败", ex);
+            }
+
+            list.Sort(delegate(PsoInfo a, PsoInfo b) { return a.Precedence.CompareTo(b.Precedence); });
+            return list;
+        }
+
+        private static string DescribeAppliesTo(SearchResult r)
+        {
+            ResultPropertyValueCollection col = r.Properties["msDS-PSOAppliesTo"];
+            if (col == null || col.Count == 0) return "（未指定，仅显式应用的用户/组）";
+            List<string> names = new List<string>();
+            for (int i = 0; i < col.Count; i++)
+            {
+                string dn = Convert.ToString(col[i]);
+                string n = ExtractRdnValue(dn);
+                names.Add(string.IsNullOrEmpty(n) ? dn : n);
+            }
+            return string.Join("；", names.ToArray());
+        }
+
         /// <summary>递归删除对象及其全部子对象（仅用于明确要删整棵子树的场景）</summary>
         public void DeleteTree(string dn)
         {

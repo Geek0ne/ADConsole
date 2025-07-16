@@ -208,6 +208,21 @@ namespace ADConsole.Services
         public bool IsBinary { get; set; }
     }
 
+    /// <summary>细粒度密码策略（PSO）的一行数据</summary>
+    public class PsoInfo
+    {
+        public string Name { get; set; }
+        public int Precedence { get; set; }
+        public int MinLength { get; set; }
+        public bool Complexity { get; set; }
+        public int History { get; set; }
+        public double MaxAgeDays { get; set; }
+        public double MinAgeDays { get; set; }
+        public int LockoutThreshold { get; set; }
+        public double LockoutMinutes { get; set; }
+        public string AppliesTo { get; set; }
+    }
+
     /// <summary>OU 树节点</summary>
     public class OuTreeNode
     {

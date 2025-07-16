@@ -812,6 +812,8 @@ Assert-True "树菜单含新建/重命名/移动" ($mwSrc -match '新建用户�
 Assert-True "树节点可查看属性"         ($mwSrc -match 'Menu_TreeProperties' -and $mwSrc -match 'RawAttributeDialog')
 Assert-True "可设置账户到期时间"       ($adSrc -match 'SetAccountExpires' -and $adSrc -match 'accountExpires')
 Assert-True "到期时间对话框已接入"     ($mwSrc -match 'AccountExpiryDialog' -and $mwSrc -match 'Menu_SetExpiry')
+Assert-True "可读取细粒度密码策略"     ($adSrc -match 'GetPsos' -and $adSrc -match 'Password Settings Container')
+Assert-True "域信息含 PSO 页签"         ($domDlgSrc -match '细粒度密码策略')
 Assert-True "查询失败可切换域控重试"   ($adSrc -match 'SwitchToAnotherDc' -and $adSrc -match 'CreateSearcher[\s\S]{0,500}SwitchToAnotherDc')
 Assert-True "登录失败可重新发现域控"   ($adSrc -match '首选域控连接失败')
 Assert-True "可读取 LAPS 密码"         ($adSrc -match 'GetLapsPassword' -and $adSrc -match 'ms-Mcs-AdmPwd')

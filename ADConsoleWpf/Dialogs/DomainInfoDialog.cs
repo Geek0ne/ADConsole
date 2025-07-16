@@ -50,6 +50,7 @@ namespace ADConsole.Dialogs
             // 只在该页显示失败原因，不影响其它页。
             await AddTabAsync("域概览", delegate { return Safe("域概览", BuildOverview); });
             await AddTabAsync("密码与锁定策略", delegate { return Safe("密码与锁定策略", BuildPolicy); });
+            await AddTabAsync("细粒度密码策略", delegate { return Safe("细粒度密码策略", BuildPsos); });
             await AddTabAsync("FSMO 角色", delegate { return Safe("FSMO 角色", BuildFsmo); });
             await AddTabAsync("域控 (DC)", delegate { return Safe("域控 (DC)", BuildDcs); });
         }
@@ -143,6 +144,40 @@ namespace ADConsole.Dialogs
         private List<InfoRow> BuildPolicy()
         {
             return _svc.GetDomainPolicy();
+        }
+
+        private List<InfoRow> BuildPsos()
+        {
+            List<InfoRow> rows = new List<InfoRow>();
+            List<PsoInfo> psos = _svc.GetPsos();
+
+            if (psos.Count == 0)
+            {
+                rows.Add(new InfoRow { Key = "细粒度密码策略", Value = "未配置（全部使用域默认策略）" });
+                return rows;
+            }
+
+            foreach (PsoInfo p in psos)
+            {
+                rows.Add(new InfoRow { Key = p.Name + "（优先级 " + p.Precedence + "）", Value = "", IsSection = true });
+                rows.Add(new InfoRow { Key = "  最小长度", Value = p.MinLength + " 位" });
+                rows.Add(new InfoRow { Key = "  复杂度", Value = p.Complexity ? "启用" : "禁用" });
+                rows.Add(new InfoRow { Key = "  历史记录", Value = p.History + " 个" });
+                rows.Add(new InfoRow
+                {
+                    Key = "  最长使用期限",
+                    Value = p.MaxAgeDays <= 0 ? "不过期" : p.MaxAgeDays.ToString("0") + " 天"
+                });
+                rows.Add(new InfoRow { Key = "  最短使用期限", Value = p.MinAgeDays.ToString("0") + " 天" });
+                rows.Add(new InfoRow
+                {
+                    Key = "  锁定阈值",
+                    Value = p.LockoutThreshold == 0 ? "不锁定" : p.LockoutThreshold + " 次"
+                });
+                rows.Add(new InfoRow { Key = "  锁定时长", Value = p.LockoutMinutes.ToString("0") + " 分钟" });
+                rows.Add(new InfoRow { Key = "  应用于", Value = p.AppliesTo });
+            }
+            return rows;
         }
 
         private List<InfoRow> BuildFsmo()
