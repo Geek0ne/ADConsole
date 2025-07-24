@@ -66,7 +66,7 @@
 
         <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,14,0,0">
             <Button x:Name="OkBtn" Content="保存" Width="100" IsDefault="True" Click="OkBtn_Click"/>
-            <Button Content="取消" Width="88" IsCancel="True" Margin="10,0,0,0"/>
+            <Button Content="取消" Width="88" IsCancel="True" Margin="8,0,0,0"/>
         </StackPanel>
     </Grid>
 </Window>

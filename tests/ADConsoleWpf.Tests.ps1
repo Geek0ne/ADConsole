@@ -812,6 +812,10 @@ Assert-True "树菜单含新建/重命名/移动" ($mwSrc -match '新建用户�
 Assert-True "树节点可查看属性"         ($mwSrc -match 'Menu_TreeProperties' -and $mwSrc -match 'RawAttributeDialog')
 Assert-True "可设置账户到期时间"       ($adSrc -match 'SetAccountExpires' -and $adSrc -match 'accountExpires')
 Assert-True "到期时间对话框已接入"     ($mwSrc -match 'AccountExpiryDialog' -and $mwSrc -match 'Menu_SetExpiry')
+$expiryDlgSrc = Get-Content (Join-Path $uiRoot 'Dialogs\AccountExpiryDialog.cs') -Raw -Encoding UTF8
+Assert-True "到期日期框宽度适中"       ($expiryDlgSrc -match 'Width = 190' -and $expiryDlgSrc -match 'HorizontalAlignment\.Left')
+Assert-True "日历弹层有内边距"         ($expiryDlgSrc -match 'CalendarStyle' -and $expiryDlgSrc -match 'Thickness\(6\)')
+Assert-True "对话框主操作按钮在左"     (($inputDlgSrc -match 'buttons\.Children\.Add\(ok\);[\s\S]{0,300}buttons\.Children\.Add\(cancel\)') -and ($expiryDlgSrc -match 'buttons\.Children\.Add\(ok\);[\s\S]{0,300}buttons\.Children\.Add\(cancel\)'))
 Assert-True "可读取细粒度密码策略"     ($adSrc -match 'GetPsos' -and $adSrc -match 'Password Settings Container')
 Assert-True "域信息含 PSO 页签"         ($domDlgSrc -match '细粒度密码策略')
 Assert-True "查询失败可切换域控重试"   ($adSrc -match 'SwitchToAnotherDc' -and $adSrc -match 'CreateSearcher[\s\S]{0,500}SwitchToAnotherDc')

@@ -59,10 +59,6 @@ namespace ADConsole.Dialogs
             Grid.SetRow(buttons, 1);
             rootGrid.Children.Add(buttons);
 
-            Button cancel = new Button { Content = "取消", Width = 88, IsCancel = true, Margin = new Thickness(0, 0, 8, 0) };
-            cancel.Click += delegate { DialogResult = false; };
-            buttons.Children.Add(cancel);
-
             Button ok = new Button { Content = "移动到这里", Width = 104, IsDefault = true, IsEnabled = false };
             ok.Click += delegate
             {
@@ -71,6 +67,10 @@ namespace ADConsole.Dialogs
                 DialogResult = true;
             };
             buttons.Children.Add(ok);
+
+            Button cancel = new Button { Content = "取消", Width = 88, IsCancel = true, Margin = new Thickness(8, 0, 0, 0) };
+            cancel.Click += delegate { DialogResult = false; };
+            buttons.Children.Add(cancel);
 
             _tree.AfterSelect += delegate
             {

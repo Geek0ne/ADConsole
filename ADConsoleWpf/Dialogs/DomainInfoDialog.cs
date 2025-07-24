@@ -19,6 +19,8 @@ namespace ADConsole.Dialogs
             Title = "域信息与密码策略 - " + _svc.DomainDns;
             Width = 760;
             Height = 600;
+            MinWidth = 640;
+            MinHeight = 460;
             WindowStartupLocation = WindowStartupLocation.CenterOwner;
             ShowInTaskbar = false;
             UiHelper.TrySetAppIcon(this);
@@ -26,7 +28,8 @@ namespace ADConsole.Dialogs
             root.RowDefinitions.Add(new RowDefinition { Height = new GridLength(1, GridUnitType.Star) });
             root.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
 
-            _tabs = new TabControl();
+            // 页签内容留出内边距，表格不贴边
+            _tabs = new TabControl { Padding = new Thickness(6) };
             Grid.SetRow(_tabs, 0);
             root.Children.Add(_tabs);
 

@@ -28,6 +28,8 @@ namespace ADConsole.Dialogs
             Title = title;
             Width = 560;
             Height = 520;
+            MinWidth = 460;
+            MinHeight = 380;
             WindowStartupLocation = WindowStartupLocation.CenterOwner;
             ResizeMode = ResizeMode.CanResize;
             UiHelper.TrySetAppIcon(this);
@@ -68,7 +70,7 @@ namespace ADConsole.Dialogs
             };
             Button ok = new Button { Content = "确定", Width = 96, IsDefault = true };
             ok.Click += OnOk;
-            Button cancel = new Button { Content = "取消", Width = 88, IsCancel = true, Margin = new Thickness(10, 0, 0, 0) };
+            Button cancel = new Button { Content = "取消", Width = 88, IsCancel = true, Margin = new Thickness(8, 0, 0, 0) };
             buttons.Children.Add(ok);
             buttons.Children.Add(cancel);
             Grid.SetRow(buttons, 4);

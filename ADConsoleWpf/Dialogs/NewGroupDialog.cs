@@ -28,7 +28,9 @@ namespace ADConsole.Dialogs
 
             Title = "新建组";
             Width = 520;
-            Height = 330;
+            SizeToContent = SizeToContent.Height;
+            MinHeight = 330;
+            MaxHeight = 520;
             WindowStartupLocation = WindowStartupLocation.CenterOwner;
             ResizeMode = ResizeMode.NoResize;
             ShowInTaskbar = false;
@@ -79,7 +81,7 @@ namespace ADConsole.Dialogs
             };
             _okBtn = new Button { Content = "创建", Width = 100, IsDefault = true };
             _okBtn.Click += OkBtn_Click;
-            Button cancel = new Button { Content = "取消", Width = 88, IsCancel = true, Margin = new Thickness(10, 0, 0, 0) };
+            Button cancel = new Button { Content = "取消", Width = 88, IsCancel = true, Margin = new Thickness(8, 0, 0, 0) };
             buttons.Children.Add(_okBtn);
             buttons.Children.Add(cancel);
             Grid.SetRow(buttons, 2);

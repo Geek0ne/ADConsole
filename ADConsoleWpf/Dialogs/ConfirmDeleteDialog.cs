@@ -65,13 +65,13 @@ namespace ADConsole.Dialogs
             Grid.SetRow(buttons, 3);
             root.Children.Add(buttons);
 
-            Button cancel = new Button { Content = "取消", Width = 88, IsCancel = true, Margin = new Thickness(0, 0, 8, 0) };
-            cancel.Click += delegate { DialogResult = false; };
-            buttons.Children.Add(cancel);
-
             _ok = new Button { Content = "删除", Width = 88, IsDefault = true, IsEnabled = false };
             _ok.Click += delegate { DialogResult = true; };
             buttons.Children.Add(_ok);
+
+            Button cancel = new Button { Content = "取消", Width = 88, IsCancel = true, Margin = new Thickness(8, 0, 0, 0) };
+            cancel.Click += delegate { DialogResult = false; };
+            buttons.Children.Add(cancel);
 
             _input.TextChanged += delegate
             {
