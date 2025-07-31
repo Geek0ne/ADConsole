@@ -12,6 +12,24 @@
         <Style TargetType="MenuItem">
             <EventSetter Event="MouseEnter" Handler="MenuItem_InstantExpand"/>
         </Style>
+        <!-- 表格单元格统一留白，避免文字紧贴列边框 -->
+        <Style TargetType="DataGridCell">
+            <Setter Property="Padding" Value="8,2"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="DataGridCell">
+                        <Border Padding="{TemplateBinding Padding}"
+                                Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                SnapsToDevicePixels="True">
+                            <ContentPresenter VerticalAlignment="Center"
+                                              SnapsToDevicePixels="{TemplateBinding SnapsToDevicePixels}"/>
+                        </Border>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
         <Style TargetType="Button">
             <Setter Property="MinWidth" Value="88"/>
             <Setter Property="Height" Value="28"/>

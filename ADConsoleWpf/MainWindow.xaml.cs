@@ -1632,13 +1632,22 @@ namespace ADConsole
                 return;
             }
 
-            string newName = InputDialog.Prompt(this, "重命名", "新名称（CN）：", o.Name,
-                "只修改对象名称（CN），不会修改登录名 sAMAccountName 或 UPN。");
-            if (string.IsNullOrEmpty(newName) || newName == o.Name) return;
+            bool canSyncDisplay = o.Kind == AdKind.User || o.Kind == AdKind.Computer;
+            InputDialog dlg = new InputDialog("重命名", "新名称（CN）：", o.Name,
+                "只修改对象名称（CN），不会修改登录名 sAMAccountName 或 UPN。",
+                canSyncDisplay ? "同时更新显示名（displayName）" : null,
+                canSyncDisplay);
+            dlg.Owner = this;
+            if (dlg.ShowDialog() != true) return;
+
+            string newName = dlg.Value;
+            bool syncDisplay = canSyncDisplay && dlg.Checked;
+            if (string.IsNullOrEmpty(newName)) return;
+            if (newName == o.Name && !syncDisplay) return;
 
             bool ok = await RunWriteAsync("重命名对象", delegate
             {
-                _svc.RenameObject(o.DistinguishedName, newName);
+                _svc.RenameObject(o.DistinguishedName, newName, syncDisplay);
             });
             if (ok) LoadObjects();
         }

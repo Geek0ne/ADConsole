@@ -129,13 +129,14 @@
             <TextBlock x:Name="Hint" Foreground="#FFC00000" FontSize="11"
                        HorizontalAlignment="Center" Margin="0,2,0,0" TextWrapping="Wrap"/>
 
-            <!-- 表单：左列标签定宽且两端对齐（三个标签等宽），右列输入框，整块居中 -->
+            <!-- 表单：左列标签定宽且两端对齐（三个标签等宽），右列输入框与按钮，整块居中 -->
             <Grid Margin="0,16,0,0" HorizontalAlignment="Center">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="Auto"/>
                     <ColumnDefinition Width="210"/>
                 </Grid.ColumnDefinitions>
                 <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
                     <RowDefinition Height="Auto"/>
                     <RowDefinition Height="Auto"/>
                     <RowDefinition Height="Auto"/>
@@ -180,16 +181,21 @@
                           Checked="RememberBox_Changed" Unchecked="RememberBox_Changed"/>
                 <CheckBox x:Name="AutoLoginBox" Grid.Row="4" Grid.Column="1"
                           Content="自动登录（下次启动直接进入）"
-                          Margin="0,0,0,12" IsEnabled="False"/>
-            </Grid>
+                          IsEnabled="False"/>
 
-            <!-- 按钮：两枚等大，间距加宽，整组相对窗口水平居中 -->
-            <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,16,0,0">
-                <Button x:Name="LoginBtn" Content="登 录" IsDefault="True"
-                        Style="{StaticResource AccentButton}" Click="LoginBtn_Click"/>
-                <Button x:Name="CancelBtn" Content="退 出" IsCancel="True" Margin="24,0,0,0"
-                        Style="{StaticResource PlainButton}"/>
-            </StackPanel>
+                <!-- 按钮：与上方输入框左右边缘对齐 -->
+                <Grid Grid.Row="5" Grid.Column="1" Margin="0,18,0,0">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="16"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+                    <Button x:Name="LoginBtn" Grid.Column="0" Content="登 录" IsDefault="True"
+                            Width="Auto" Style="{StaticResource AccentButton}" Click="LoginBtn_Click"/>
+                    <Button x:Name="CancelBtn" Grid.Column="2" Content="退 出" IsCancel="True"
+                            Width="Auto" Style="{StaticResource PlainButton}"/>
+                </Grid>
+            </Grid>
 
             <!-- 提示行 -->
             <TextBlock Margin="0,16,0,0" FontSize="11" Foreground="#FF808080"

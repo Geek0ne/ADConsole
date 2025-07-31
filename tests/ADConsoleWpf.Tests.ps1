@@ -856,6 +856,13 @@ Assert-True "工具栏有搜索方式选择"   ($mwXamlSrc -match 'SearchModeBox
 Assert-True "界面支持 LDAP 过滤器"   ($mwXamlSrc -match 'LDAP 过滤器')
 Assert-True "列表查询传入搜索方式"   ($mwSrc -match 'SearchObjects\(mode, node\.DistinguishedName, kw, recursive, searchMode')
 
+$loginXamlSrc = Get-Content (Join-Path $uiRoot 'LoginWindow.xaml') -Raw -Encoding UTF8
+Assert-True "登录按钮与输入框左右对齐" ($loginXamlSrc -match 'Grid\.Row="5" Grid\.Column="1"' -and $loginXamlSrc -match 'x:Name="LoginBtn"[\s\S]{0,160}Width="Auto"')
+$appXamlSrc = Get-Content (Join-Path $uiRoot 'App.xaml') -Raw -Encoding UTF8
+Assert-True "表格单元格统一留白"       ($appXamlSrc -match 'TargetType="DataGridCell"' -and $appXamlSrc -match '<Setter Property="Padding" Value="8,2"/>')
+Assert-True "重命名同步显示名"         ($adSrc -match 'updateDisplayName' -and $adSrc -match '重命名后同步显示名失败')
+Assert-True "重命名提示说明显示名更新" ($mwSrc -match '同时更新显示名' -and $inputDlgSrc -match 'checkText')
+
 # ---------------- 25. 日志与 CI（P2-12 / P2-13 / P2-15） ----------------
 Write-Host "`n=== 25. 日志与 CI ===" -ForegroundColor Cyan
 

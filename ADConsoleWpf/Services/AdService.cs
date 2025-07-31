@@ -786,13 +786,63 @@ namespace ADConsole.Services
         /// <summary>重命名对象（修改 CN；不会改登录名 sAMAccountName / UPN）</summary>
         public void RenameObject(string dn, string newCn)
         {
+            RenameObject(dn, newCn, false);
+        }
+
+        /// <summary>
+        /// 重命名对象（修改 CN；不会改登录名 sAMAccountName / UPN）。
+        /// updateDisplayName 为 true 时，同时把用户/计算机的显示名（displayName）
+        /// 更新为新名称，避免界面仍显示旧名；传 false 则只改 CN。
+        /// </summary>
+        public void RenameObject(string dn, string newCn, bool updateDisplayName)
+        {
             if (string.IsNullOrEmpty(dn) || string.IsNullOrWhiteSpace(newCn))
                 throw new ArgumentException("对象 DN 与新名称不能为空。");
 
+            string name = newCn.Trim();
+            string parentDn = RemoveFirstRdn(dn);
+            string oldName = null;
+            bool supportsDisplay = false;
+
             using (DirectoryEntry e = Bind(dn))
             {
-                e.Rename("CN=" + EscapeRdn(newCn.Trim()));
-                e.CommitChanges();
+                try
+                {
+                    string cls = e.SchemaClassName;
+                    supportsDisplay = cls == "user" || cls == "computer" || cls == "contact";
+                    if (supportsDisplay)
+                    {
+                        e.RefreshCache(new string[] { "name" });
+                        oldName = Convert.ToString(e.Properties["name"].Value);
+                    }
+                }
+                catch (Exception ex)
+                {
+                    AppLog.Write("读取重命名对象信息失败", ex);
+                }
+
+                // CN 未变时（例如只想同步显示名）跳过重命名
+                if (!string.Equals(oldName, name, StringComparison.OrdinalIgnoreCase))
+                {
+                    e.Rename("CN=" + EscapeRdn(name));
+                    e.CommitChanges();
+                }
+            }
+
+            if (!supportsDisplay || !updateDisplayName || string.IsNullOrEmpty(parentDn)) return;
+
+            // 重命名已生效；显示名同步失败只记日志，不误报为重命名失败
+            try
+            {
+                using (DirectoryEntry target = Bind("CN=" + EscapeRdn(name) + "," + parentDn))
+                {
+                    target.Properties["displayName"].Value = name;
+                    target.CommitChanges();
+                }
+            }
+            catch (Exception ex)
+            {
+                AppLog.Write("重命名后同步显示名失败", ex);
             }
         }
 

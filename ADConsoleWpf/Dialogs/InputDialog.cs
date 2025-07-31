@@ -10,16 +10,20 @@ namespace ADConsole.Dialogs
     {
         private readonly TextBox _box;
         private readonly TextBlock _error;
+        private readonly CheckBox _check;
 
         public string Value { get; private set; }
+        /// <summary>可选勾选项的状态（未提供勾选项时为 false）</summary>
+        public bool Checked { get; private set; }
 
-        public InputDialog(string title, string label, string initial, string hint)
+        public InputDialog(string title, string label, string initial, string hint,
+            string checkText = null, bool checkDefault = false)
         {
             Title = title;
             Width = 440;
             SizeToContent = SizeToContent.Height;
             MinHeight = 190;
-            MaxHeight = 340;
+            MaxHeight = 360;
             ResizeMode = ResizeMode.NoResize;
             WindowStartupLocation = WindowStartupLocation.CenterOwner;
             ShowInTaskbar = false;
@@ -30,17 +34,32 @@ namespace ADConsole.Dialogs
             root.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
             root.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
             root.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
+            root.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
+
+            int row = 0;
 
             TextBlock lb = new TextBlock { Text = label, Margin = new Thickness(0, 0, 0, 6) };
-            Grid.SetRow(lb, 0);
+            Grid.SetRow(lb, row++);
             root.Children.Add(lb);
 
             _box = new TextBox { Text = initial ?? "" };
-            Grid.SetRow(_box, 1);
+            Grid.SetRow(_box, row++);
             root.Children.Add(_box);
 
+            if (!string.IsNullOrEmpty(checkText))
+            {
+                _check = new CheckBox
+                {
+                    Content = checkText,
+                    IsChecked = checkDefault,
+                    Margin = new Thickness(0, 10, 0, 0)
+                };
+                Grid.SetRow(_check, row++);
+                root.Children.Add(_check);
+            }
+
             StackPanel hints = new StackPanel { Margin = new Thickness(0, 6, 0, 0) };
-            Grid.SetRow(hints, 2);
+            Grid.SetRow(hints, row++);
             root.Children.Add(hints);
 
             if (!string.IsNullOrEmpty(hint))
@@ -67,7 +86,7 @@ namespace ADConsole.Dialogs
                 HorizontalAlignment = HorizontalAlignment.Right,
                 Margin = new Thickness(0, 14, 0, 0)
             };
-            Grid.SetRow(buttons, 3);
+            Grid.SetRow(buttons, row++);
             root.Children.Add(buttons);
 
             Button ok = new Button { Content = "确定", Width = 88, IsDefault = true };
@@ -92,6 +111,7 @@ namespace ADConsole.Dialogs
                 return;
             }
             Value = v;
+            Checked = _check != null && _check.IsChecked == true;
             DialogResult = true;
         }
 
