@@ -860,6 +860,10 @@ $loginXamlSrc = Get-Content (Join-Path $uiRoot 'LoginWindow.xaml') -Raw -Encodin
 Assert-True "登录按钮与输入框左右对齐" ($loginXamlSrc -match 'Grid\.Row="5" Grid\.Column="1"' -and $loginXamlSrc -match 'x:Name="LoginBtn"[\s\S]{0,160}Width="Auto"')
 $appXamlSrc = Get-Content (Join-Path $uiRoot 'App.xaml') -Raw -Encoding UTF8
 Assert-True "表格单元格统一留白"       ($appXamlSrc -match 'TargetType="DataGridCell"' -and $appXamlSrc -match '<Setter Property="Padding" Value="8,2"/>')
+$newUserXamlSrc = Get-Content (Join-Path $uiRoot 'Dialogs\NewUserDialog.xaml') -Raw -Encoding UTF8
+$newGroupSrc = Get-Content (Join-Path $uiRoot 'Dialogs\NewGroupDialog.cs') -Raw -Encoding UTF8
+Assert-True "新建用户/组标签列按内容收窄" (($newUserXamlSrc -match '<ColumnDefinition Width="Auto"/>\s*<ColumnDefinition Width="\*"/>') -and ($newGroupSrc -match 'form\.ColumnDefinitions\.Add\(new ColumnDefinition \{ Width = GridLength\.Auto \}\)'))
+Assert-True "按钮统一为圆角强调样式"   ($appXamlSrc -match 'CornerRadius="4"' -and $appXamlSrc -match 'Property="IsDefault" Value="True"' -and $appXamlSrc -match '<Setter Property="Height" Value="30"/>')
 Assert-True "重命名同步显示名"         ($adSrc -match 'updateDisplayName' -and $adSrc -match '重命名后同步显示名失败')
 Assert-True "重命名提示说明显示名更新" ($mwSrc -match '同时更新显示名' -and $inputDlgSrc -match 'checkText')
 

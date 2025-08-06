@@ -42,7 +42,7 @@ namespace ADConsole.Dialogs
             root.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
 
             Grid form = new Grid { Margin = new Thickness(0, 0, 0, 10) };
-            form.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(120) });
+            form.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
             form.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
             for (int i = 0; i < 4; i++)
                 form.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
