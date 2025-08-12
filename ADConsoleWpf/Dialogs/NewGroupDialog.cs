@@ -65,6 +65,7 @@ namespace ADConsole.Dialogs
             Label descLabel = MakeLabel("描述");
             Grid.SetRow(descLabel, 3); Grid.SetColumn(descLabel, 0);
             descLabel.VerticalAlignment = VerticalAlignment.Top;
+            descLabel.Margin = new Thickness(0, 4, 10, 8);
             form.Children.Add(descLabel);
 
             root.Children.Add(form);
@@ -76,10 +77,10 @@ namespace ADConsole.Dialogs
             StackPanel buttons = new StackPanel
             {
                 Orientation = Orientation.Horizontal,
-                HorizontalAlignment = HorizontalAlignment.Right,
+                HorizontalAlignment = HorizontalAlignment.Center,
                 Margin = new Thickness(0, 12, 0, 0)
             };
-            _okBtn = new Button { Content = "创建", Width = 100, IsDefault = true };
+            _okBtn = new Button { Content = "创建", Width = 100, IsDefault = true, Margin = new Thickness(0) };
             _okBtn.Click += OkBtn_Click;
             Button cancel = new Button { Content = "取消", Width = 88, IsCancel = true, Margin = new Thickness(8, 0, 0, 0) };
             buttons.Children.Add(_okBtn);
@@ -123,7 +124,14 @@ namespace ADConsole.Dialogs
 
         private static Label MakeLabel(string text)
         {
-            Label l = new Label { Content = text, VerticalAlignment = VerticalAlignment.Center, Padding = new Thickness(0) };
+            Label l = new Label
+            {
+                Content = text,
+                VerticalAlignment = VerticalAlignment.Center,
+                HorizontalAlignment = HorizontalAlignment.Right,
+                Padding = new Thickness(0),
+                Margin = new Thickness(0, 0, 10, 8)
+            };
             return l;
         }
 
