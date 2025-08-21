@@ -862,9 +862,14 @@ $appXamlSrc = Get-Content (Join-Path $uiRoot 'App.xaml') -Raw -Encoding UTF8
 Assert-True "表格单元格统一留白"       ($appXamlSrc -match 'TargetType="DataGridCell"' -and $appXamlSrc -match '<Setter Property="Padding" Value="8,2"/>')
 $newUserXamlSrc = Get-Content (Join-Path $uiRoot 'Dialogs\NewUserDialog.xaml') -Raw -Encoding UTF8
 $newGroupSrc = Get-Content (Join-Path $uiRoot 'Dialogs\NewGroupDialog.cs') -Raw -Encoding UTF8
-Assert-True "新建用户/组标签列按内容收窄" (($newUserXamlSrc -match '<ColumnDefinition Width="Auto"/>\s*<ColumnDefinition Width="\*"/>') -and ($newGroupSrc -match 'form\.ColumnDefinitions\.Add\(new ColumnDefinition \{ Width = GridLength\.Auto \}\)'))
+$uiHelperSrc = Get-Content (Join-Path $uiRoot 'Dialogs\UiHelper.cs') -Raw -Encoding UTF8
+Assert-True "新建用户/组表单居中显示" (($newUserXamlSrc -match '<Grid HorizontalAlignment="Center">') -and ($newGroupSrc -match 'Grid form = new Grid[\s\S]{0,180}HorizontalAlignment = HorizontalAlignment\.Center'))
 Assert-True "新建表单标签右对齐贴近输入框" (($newUserXamlSrc -match 'Grid\.Column="0" HorizontalAlignment="Right"') -and ($newGroupSrc -match 'HorizontalAlignment = HorizontalAlignment\.Right') -and ($newGroupSrc -match 'Margin = new Thickness\(0, 0, 10, 8\)'))
+Assert-True "必填项星号显示为红色"       (($newUserXamlSrc -match '<Run Text="\*" Foreground="#FFD93025"/>') -and ($newGroupSrc -match 'RequiredMarkBrush' -and $newGroupSrc -match 'new Run\("\*"\)'))
+Assert-True "输入框内置浅色占位提示"     (([regex]::Matches($newUserXamlSrc, 'ui:UiHelper\.Hint="').Count -ge 8) -and ([regex]::Matches($newGroupSrc, 'UiHelper\.SetHint\(').Count -ge 2) -and ($newUserXamlSrc -match 'Hint="请输入登录名（≤20 个字符）"') -and ($newGroupSrc -match '请输入组登录名（≤20 个字符）'))
+Assert-True "占位提示支持文本框与密码框" ($uiHelperSrc -match 'HintProperty' -and $uiHelperSrc -match 'ctrl is TextBox \|\| ctrl is PasswordBox' -and $uiHelperSrc -match 'class HintAdorner')
 Assert-True "新建用户/组按钮居中显示"   (($newUserXamlSrc -match 'HorizontalAlignment="Center" Margin="0,14,0,0"') -and ($newGroupSrc -match 'HorizontalAlignment = HorizontalAlignment\.Center'))
+Assert-True "新建窗底部按钮间距加大"     (($newUserXamlSrc -match 'Margin="20,0,0,0"') -and ($newGroupSrc -match 'new Thickness\(20, 0, 0, 0\)'))
 Assert-True "按钮统一为圆角强调样式"   ($appXamlSrc -match 'CornerRadius="4"' -and $appXamlSrc -match 'Property="IsDefault" Value="True"' -and $appXamlSrc -match '<Setter Property="Height" Value="30"/>')
 Assert-True "重命名同步显示名"         ($adSrc -match 'updateDisplayName' -and $adSrc -match '重命名后同步显示名失败')
 Assert-True "重命名提示说明显示名更新" ($mwSrc -match '同时更新显示名' -and $inputDlgSrc -match 'checkText')

@@ -1,7 +1,8 @@
 ﻿<Window x:Class="ADConsole.Dialogs.NewUserDialog"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
-        Icon="/app.ico"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:ui="clr-namespace:ADConsole.Dialogs"
+        Icon="/app.ico"
         Title="新建域用户"
         Width="560" MinWidth="520"
         SizeToContent="Height" MinHeight="520" MaxHeight="660"
@@ -17,10 +18,10 @@
         </Grid.RowDefinitions>
 
         <ScrollViewer Grid.Row="0" VerticalScrollBarVisibility="Auto" MaxHeight="380">
-            <Grid>
+            <Grid HorizontalAlignment="Center">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="Auto"/>
-                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="260"/>
                     <ColumnDefinition Width="Auto"/>
                 </Grid.ColumnDefinitions>
                 <Grid.RowDefinitions>
@@ -36,40 +37,40 @@
                     <RowDefinition Height="Auto"/>
                 </Grid.RowDefinitions>
 
-                <TextBlock Grid.Row="0" Grid.Column="0" HorizontalAlignment="Right" Text="姓名 (CN) *" VerticalAlignment="Center" Margin="0,0,10,8"/>
-                <TextBox x:Name="NameBox" Grid.Row="0" Grid.Column="1" Margin="0,0,0,8"/>
+                <TextBlock Grid.Row="0" Grid.Column="0" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,10,8"><Run Text="姓名 (CN) "/><Run Text="*" Foreground="#FFD93025"/></TextBlock>
+                <TextBox x:Name="NameBox" Grid.Row="0" Grid.Column="1" Grid.ColumnSpan="2" Margin="0,0,0,8" ui:UiHelper.Hint="请输入姓名（作为对象 CN）"/>
 
-                <TextBlock Grid.Row="1" Grid.Column="0" HorizontalAlignment="Right" Text="登录名 (≤20字符) *" VerticalAlignment="Center" Margin="0,0,10,8"/>
-                <TextBox x:Name="SamBox" Grid.Row="1" Grid.Column="1" Margin="0,0,0,8" TextChanged="SamBox_TextChanged"/>
+                <TextBlock Grid.Row="1" Grid.Column="0" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,10,8"><Run Text="登录名 "/><Run Text="*" Foreground="#FFD93025"/></TextBlock>
+                <TextBox x:Name="SamBox" Grid.Row="1" Grid.Column="1" Grid.ColumnSpan="2" Margin="0,0,0,8" ui:UiHelper.Hint="请输入登录名（≤20 个字符）" TextChanged="SamBox_TextChanged"/>
 
-                <TextBlock Grid.Row="2" Grid.Column="0" HorizontalAlignment="Right" Text="初始密码 *" VerticalAlignment="Center" Margin="0,0,10,8"/>
-                <PasswordBox x:Name="PwdBox" Grid.Row="2" Grid.Column="1" Margin="0,0,0,8"/>
+                <TextBlock Grid.Row="2" Grid.Column="0" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,10,8"><Run Text="初始密码 "/><Run Text="*" Foreground="#FFD93025"/></TextBlock>
+                <PasswordBox x:Name="PwdBox" Grid.Row="2" Grid.Column="1" Margin="0,0,0,8" ui:UiHelper.Hint="请输入初始密码"/>
                 <Button x:Name="GenBtn" Grid.Row="2" Grid.Column="2" Content="生成强密码"
                         Margin="8,0,0,8" Click="GenBtn_Click"/>
 
-                <CheckBox x:Name="ForceChangeBox" Grid.Row="3" Grid.Column="1"
+                <CheckBox x:Name="ForceChangeBox" Grid.Row="3" Grid.Column="1" Grid.ColumnSpan="2"
                           Content="首次登录时必须修改密码" IsChecked="True" Margin="0,0,0,8"/>
 
-                <TextBlock Grid.Row="4" Grid.Column="0" HorizontalAlignment="Right" Text="所在 OU" VerticalAlignment="Center" Margin="0,0,10,8"/>
+                <TextBlock Grid.Row="4" Grid.Column="0" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,10,8" Text="所在 OU"/>
                 <ComboBox x:Name="OuCombo" Grid.Row="4" Grid.Column="1" Grid.ColumnSpan="2"
                           Margin="0,0,0,8" MaxDropDownHeight="260"/>
 
-                <TextBlock Grid.Row="5" Grid.Column="0" HorizontalAlignment="Right" Text="部门" VerticalAlignment="Center" Margin="0,0,10,8"/>
-                <TextBox x:Name="DeptBox" Grid.Row="5" Grid.Column="1" Grid.ColumnSpan="2" Margin="0,0,0,8"/>
+                <TextBlock Grid.Row="5" Grid.Column="0" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,10,8" Text="部门"/>
+                <TextBox x:Name="DeptBox" Grid.Row="5" Grid.Column="1" Grid.ColumnSpan="2" Margin="0,0,0,8" ui:UiHelper.Hint="可选，如：研发部"/>
 
-                <TextBlock Grid.Row="6" Grid.Column="0" HorizontalAlignment="Right" Text="职位" VerticalAlignment="Center" Margin="0,0,10,8"/>
-                <TextBox x:Name="TitleBox" Grid.Row="6" Grid.Column="1" Grid.ColumnSpan="2" Margin="0,0,0,8"/>
+                <TextBlock Grid.Row="6" Grid.Column="0" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,10,8" Text="职位"/>
+                <TextBox x:Name="TitleBox" Grid.Row="6" Grid.Column="1" Grid.ColumnSpan="2" Margin="0,0,0,8" ui:UiHelper.Hint="可选，如：工程师"/>
 
-                <TextBlock Grid.Row="7" Grid.Column="0" HorizontalAlignment="Right" Text="邮箱" VerticalAlignment="Center" Margin="0,0,10,8"/>
-                <TextBox x:Name="EmailBox" Grid.Row="7" Grid.Column="1" Grid.ColumnSpan="2" Margin="0,0,0,8"/>
+                <TextBlock Grid.Row="7" Grid.Column="0" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,10,8" Text="邮箱"/>
+                <TextBox x:Name="EmailBox" Grid.Row="7" Grid.Column="1" Grid.ColumnSpan="2" Margin="0,0,0,8" ui:UiHelper.Hint="可选，如：name@example.com"/>
 
-                <TextBlock Grid.Row="8" Grid.Column="0" HorizontalAlignment="Right" Text="电话" VerticalAlignment="Center" Margin="0,0,10,8"/>
-                <TextBox x:Name="PhoneBox" Grid.Row="8" Grid.Column="1" Grid.ColumnSpan="2" Margin="0,0,0,8"/>
+                <TextBlock Grid.Row="8" Grid.Column="0" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,10,8" Text="电话"/>
+                <TextBox x:Name="PhoneBox" Grid.Row="8" Grid.Column="1" Grid.ColumnSpan="2" Margin="0,0,0,8" ui:UiHelper.Hint="可选，如：13800000000"/>
 
-                <TextBlock Grid.Row="9" Grid.Column="0" HorizontalAlignment="Right" Text="描述" VerticalAlignment="Top" Margin="0,6,10,8"/>
+                <TextBlock Grid.Row="9" Grid.Column="0" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,6,10,8" Text="描述"/>
                 <TextBox x:Name="DescBox" Grid.Row="9" Grid.Column="1" Grid.ColumnSpan="2"
                          Height="52" TextWrapping="Wrap" AcceptsReturn="True" VerticalScrollBarVisibility="Auto"
-                         Margin="0,0,0,8"/>
+                         Margin="0,0,0,8" ui:UiHelper.Hint="可选，填写备注说明"/>
             </Grid>
         </ScrollViewer>
 
@@ -77,7 +78,7 @@
 
         <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,14,0,0">
             <Button x:Name="OkBtn" Content="创建" Width="100" Margin="0" IsDefault="True" Click="OkBtn_Click"/>
-            <Button Content="取消" Width="88" IsCancel="True" Margin="8,0,0,0"/>
+            <Button Content="取消" Width="100" IsCancel="True" Margin="20,0,0,0"/>
         </StackPanel>
     </Grid>
 </Window>

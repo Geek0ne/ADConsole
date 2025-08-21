@@ -2,6 +2,8 @@
 using System.Collections.Generic;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Documents;
+using System.Windows.Media;
 using ADConsole.Services;
 
 namespace ADConsole.Dialogs
@@ -41,14 +43,18 @@ namespace ADConsole.Dialogs
             root.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
             root.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
 
-            Grid form = new Grid { Margin = new Thickness(0, 0, 0, 10) };
+            Grid form = new Grid
+            {
+                Margin = new Thickness(0, 0, 0, 10),
+                HorizontalAlignment = HorizontalAlignment.Center
+            };
             form.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
-            form.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+            form.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(260) });
             for (int i = 0; i < 4; i++)
                 form.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
 
-            _nameBox = AddRow(form, 0, "组名 (CN) *");
-            _samBox = AddRow(form, 1, "组登录名 (≤20字符) *");
+            _nameBox = AddRow(form, 0, "组名 (CN) *", "请输入组名");
+            _samBox = AddRow(form, 1, "组登录名 *", "请输入组登录名（≤20 个字符）");
             _ouCombo = new ComboBox { Margin = new Thickness(0, 0, 0, 8), MaxDropDownHeight = 240 };
             Grid.SetRow(_ouCombo, 2);
             Grid.SetColumn(_ouCombo, 1);
@@ -59,6 +65,7 @@ namespace ADConsole.Dialogs
 
             _descBox = new TextBox { Margin = new Thickness(0, 0, 0, 8), Height = 46,
                 AcceptsReturn = true, TextWrapping = TextWrapping.Wrap };
+            UiHelper.SetHint(_descBox, "可选，填写组说明");
             Grid.SetRow(_descBox, 3);
             Grid.SetColumn(_descBox, 1);
             form.Children.Add(_descBox);
@@ -78,11 +85,11 @@ namespace ADConsole.Dialogs
             {
                 Orientation = Orientation.Horizontal,
                 HorizontalAlignment = HorizontalAlignment.Center,
-                Margin = new Thickness(0, 12, 0, 0)
+                Margin = new Thickness(0, 14, 0, 0)
             };
             _okBtn = new Button { Content = "创建", Width = 100, IsDefault = true, Margin = new Thickness(0) };
             _okBtn.Click += OkBtn_Click;
-            Button cancel = new Button { Content = "取消", Width = 88, IsCancel = true, Margin = new Thickness(8, 0, 0, 0) };
+            Button cancel = new Button { Content = "取消", Width = 100, IsCancel = true, Margin = new Thickness(20, 0, 0, 0) };
             buttons.Children.Add(_okBtn);
             buttons.Children.Add(cancel);
             Grid.SetRow(buttons, 2);
@@ -122,11 +129,27 @@ namespace ADConsole.Dialogs
                 AddOuItems(c, node.Kind == AdKind.OrganizationalUnit ? depth + 1 : depth);
         }
 
+        private static readonly Brush RequiredMarkBrush = new SolidColorBrush(Color.FromRgb(0xD9, 0x30, 0x25));
+
         private static Label MakeLabel(string text)
         {
+            TextBlock content = new TextBlock { VerticalAlignment = VerticalAlignment.Center };
+            int star = text.LastIndexOf('*');
+            if (star >= 0)
+            {
+                string head = text.Substring(0, star).TrimEnd();
+                if (head.Length > 0) content.Inlines.Add(new Run(head + " "));
+                content.Inlines.Add(new Run("*") { Foreground = RequiredMarkBrush });
+                if (star < text.Length - 1) content.Inlines.Add(new Run(text.Substring(star + 1)));
+            }
+            else
+            {
+                content.Text = text;
+            }
+
             Label l = new Label
             {
-                Content = text,
+                Content = content,
                 VerticalAlignment = VerticalAlignment.Center,
                 HorizontalAlignment = HorizontalAlignment.Right,
                 Padding = new Thickness(0),
@@ -135,13 +158,14 @@ namespace ADConsole.Dialogs
             return l;
         }
 
-        private TextBox AddRow(Grid form, int row, string labelText)
+        private TextBox AddRow(Grid form, int row, string labelText, string hint)
         {
             Label l = MakeLabel(labelText);
             Grid.SetRow(l, row); Grid.SetColumn(l, 0);
             form.Children.Add(l);
 
             TextBox t = new TextBox { Margin = new Thickness(0, 0, 0, 8) };
+            UiHelper.SetHint(t, hint);
             Grid.SetRow(t, row); Grid.SetColumn(t, 1);
             form.Children.Add(t);
             return t;
