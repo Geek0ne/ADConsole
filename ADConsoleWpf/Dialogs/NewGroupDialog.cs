@@ -29,10 +29,9 @@ namespace ADConsole.Dialogs
             _svc = svc;
 
             Title = "新建组";
-            Width = 520;
+            Width = 400;
             SizeToContent = SizeToContent.Height;
-            MinHeight = 330;
-            MaxHeight = 520;
+            MaxHeight = 460;
             WindowStartupLocation = WindowStartupLocation.CenterOwner;
             ResizeMode = ResizeMode.NoResize;
             ShowInTaskbar = false;
@@ -45,7 +44,7 @@ namespace ADConsole.Dialogs
 
             Grid form = new Grid
             {
-                Margin = new Thickness(0, 0, 0, 10),
+                Margin = new Thickness(0, 0, 0, 6),
                 HorizontalAlignment = HorizontalAlignment.Center
             };
             form.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
@@ -85,7 +84,7 @@ namespace ADConsole.Dialogs
             {
                 Orientation = Orientation.Horizontal,
                 HorizontalAlignment = HorizontalAlignment.Center,
-                Margin = new Thickness(0, 14, 0, 0)
+                Margin = new Thickness(0, 12, 0, 0)
             };
             _okBtn = new Button { Content = "创建", Width = 100, IsDefault = true, Margin = new Thickness(0) };
             _okBtn.Click += OkBtn_Click;
