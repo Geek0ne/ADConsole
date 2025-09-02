@@ -39,17 +39,15 @@ namespace ADConsole.Dialogs
 
             Grid root = new Grid { Margin = new Thickness(16) };
             root.RowDefinitions.Add(new RowDefinition { Height = new GridLength(1, GridUnitType.Star) });
-            root.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
-            root.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
 
             Grid form = new Grid
             {
-                Margin = new Thickness(0, 0, 0, 6),
-                HorizontalAlignment = HorizontalAlignment.Center
+                HorizontalAlignment = HorizontalAlignment.Center,
+                VerticalAlignment = VerticalAlignment.Top
             };
             form.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
             form.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(260) });
-            for (int i = 0; i < 4; i++)
+            for (int i = 0; i < 6; i++)
                 form.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
 
             _nameBox = AddRow(form, 0, "组名 (CN) *", "请输入组名");
@@ -74,26 +72,33 @@ namespace ADConsole.Dialogs
             descLabel.Margin = new Thickness(0, 4, 10, 8);
             form.Children.Add(descLabel);
 
-            root.Children.Add(form);
-
-            _hint = new TextBlock { Foreground = System.Windows.Media.Brushes.Red, TextWrapping = TextWrapping.Wrap };
-            Grid.SetRow(_hint, 1);
-            root.Children.Add(_hint);
+            _hint = new TextBlock
+            {
+                Foreground = System.Windows.Media.Brushes.Red,
+                TextWrapping = TextWrapping.Wrap,
+                Margin = new Thickness(0, 4, 0, 0),
+                Visibility = Visibility.Collapsed
+            };
+            Grid.SetRow(_hint, 4);
+            Grid.SetColumnSpan(_hint, 2);
+            form.Children.Add(_hint);
 
             StackPanel buttons = new StackPanel
             {
                 Orientation = Orientation.Horizontal,
                 HorizontalAlignment = HorizontalAlignment.Center,
-                Margin = new Thickness(0, 12, 0, 0)
+                Margin = new Thickness(0, 10, 0, 0)
             };
             _okBtn = new Button { Content = "创建", Width = 100, IsDefault = true, Margin = new Thickness(0) };
             _okBtn.Click += OkBtn_Click;
             Button cancel = new Button { Content = "取消", Width = 100, IsCancel = true, Margin = new Thickness(20, 0, 0, 0) };
             buttons.Children.Add(_okBtn);
             buttons.Children.Add(cancel);
-            Grid.SetRow(buttons, 2);
-            root.Children.Add(buttons);
+            Grid.SetRow(buttons, 5);
+            Grid.SetColumn(buttons, 1);
+            form.Children.Add(buttons);
 
+            root.Children.Add(form);
             Content = root;
 
             // 填充 OU
@@ -210,6 +215,7 @@ namespace ADConsole.Dialogs
         {
             _hint.Foreground = System.Windows.Media.Brushes.Red;
             _hint.Text = msg;
+            _hint.Visibility = Visibility.Visible;
         }
     }
 }
