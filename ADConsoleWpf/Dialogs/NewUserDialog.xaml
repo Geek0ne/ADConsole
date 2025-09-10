@@ -4,13 +4,13 @@
         xmlns:ui="clr-namespace:ADConsole.Dialogs"
         Icon="/app.ico"
         Title="新建域用户"
-        Width="560" MinWidth="520"
-        SizeToContent="Height" MinHeight="520" MaxHeight="660"
+        Width="520" MinWidth="500"
+        SizeToContent="Height" MinHeight="440" MaxHeight="620"
         WindowStartupLocation="CenterOwner"
         ResizeMode="NoResize"
         ShowInTaskbar="False">
 
-    <Grid Margin="16">
+    <Grid Margin="12" Grid.IsSharedSizeScope="True">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/>
             <RowDefinition Height="Auto"/>
@@ -20,9 +20,9 @@
         <ScrollViewer Grid.Row="0" VerticalScrollBarVisibility="Auto" MaxHeight="380">
             <Grid HorizontalAlignment="Center">
                 <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="Auto" SharedSizeGroup="NewUserLabel"/>
                     <ColumnDefinition Width="260"/>
-                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="Auto" SharedSizeGroup="NewUserExtra"/>
                 </Grid.ColumnDefinitions>
                 <Grid.RowDefinitions>
                     <RowDefinition Height="Auto"/>
@@ -74,11 +74,19 @@
             </Grid>
         </ScrollViewer>
 
-        <TextBlock x:Name="Hint" Grid.Row="1" Foreground="#FFC00000" TextWrapping="Wrap" Margin="0,6,0,0"/>
+        <TextBlock x:Name="Hint" Grid.Row="1" Foreground="#FFC00000" TextWrapping="Wrap" Margin="0,6,0,0"
+                   Visibility="Collapsed"/>
 
-        <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,14,0,0">
-            <Button x:Name="OkBtn" Content="创建" Width="100" Margin="0" IsDefault="True" Click="OkBtn_Click"/>
-            <Button Content="取消" Width="100" IsCancel="True" Margin="20,0,0,0"/>
-        </StackPanel>
+        <Grid Grid.Row="2" HorizontalAlignment="Center" Margin="0,10,0,0">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto" SharedSizeGroup="NewUserLabel"/>
+                <ColumnDefinition Width="260"/>
+                <ColumnDefinition Width="Auto" SharedSizeGroup="NewUserExtra"/>
+            </Grid.ColumnDefinitions>
+            <StackPanel Grid.Column="1" Grid.ColumnSpan="2" Orientation="Horizontal" HorizontalAlignment="Center">
+                <Button x:Name="OkBtn" Content="创建" Width="100" Margin="0" IsDefault="True" Click="OkBtn_Click"/>
+                <Button Content="取消" Width="100" IsCancel="True" Margin="20,0,0,0"/>
+            </StackPanel>
+        </Grid>
     </Grid>
 </Window>

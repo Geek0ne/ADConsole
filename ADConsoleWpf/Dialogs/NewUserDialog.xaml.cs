@@ -57,6 +57,7 @@ namespace ADConsole.Dialogs
                 DescBox.Text = template.Description ?? "";
                 Hint.Foreground = System.Windows.Media.Brushes.Gray;
                 Hint.Text = "将复制模板用户的资料属性和直接所属组；请填写新的姓名与登录名。";
+                Hint.Visibility = Visibility.Visible;
                 NameBox.Focus();
             }
             else
@@ -97,6 +98,7 @@ namespace ADConsole.Dialogs
             PwdBox.Password = MainWindow.GeneratePassword(16);
             Hint.Foreground = System.Windows.Media.Brushes.Gray;
             Hint.Text = "已生成 16 位随机强密码（已复制到可粘贴状态，请自行记录）。";
+            Hint.Visibility = Visibility.Visible;
         }
 
         private void OkBtn_Click(object sender, RoutedEventArgs e)
@@ -152,6 +154,7 @@ namespace ADConsole.Dialogs
             {
                 Hint.Foreground = System.Windows.Media.Brushes.Gray;
                 Hint.Text = "正在检查登录名是否可用…";
+                Hint.Visibility = Visibility.Visible;
 
                 if (_svc.SamExists(sam))
                 {
@@ -186,6 +189,7 @@ namespace ADConsole.Dialogs
         {
             Hint.Foreground = System.Windows.Media.Brushes.Red;
             Hint.Text = msg;
+            Hint.Visibility = Visibility.Visible;
         }
 
         /// <summary>OU 下拉项</summary>
