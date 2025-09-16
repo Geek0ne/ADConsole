@@ -87,12 +87,17 @@
                     <ComboBoxItem Content="计算机"/>
                 </ComboBox>
                 <Separator/>
-                <CheckBox x:Name="ShowDeptBox" Content="部门/说明列" IsChecked="False"
-                          VerticalAlignment="Center" Margin="6,0,0,0"
-                          Checked="ColumnToggle_Changed" Unchecked="ColumnToggle_Changed"/>
-                <CheckBox x:Name="ShowTitleBox" Content="职位列" IsChecked="False"
-                          VerticalAlignment="Center" Margin="6,0,0,0"
-                          Checked="ColumnToggle_Changed" Unchecked="ColumnToggle_Changed"/>
+                <Button x:Name="ColumnMenuButton" Content="显示列 ▾" Click="ColumnMenuButton_Click"
+                        ToolTip="勾选要显示的列" Margin="6,0,0,0">
+                    <Button.ContextMenu>
+                        <ContextMenu>
+                            <MenuItem x:Name="ShowDeptItem" Header="部门/说明" IsCheckable="True"
+                                      StaysOpenOnClick="True" Click="ColumnItem_Click"/>
+                            <MenuItem x:Name="ShowTitleItem" Header="职位" IsCheckable="True"
+                                      StaysOpenOnClick="True" Click="ColumnItem_Click"/>
+                        </ContextMenu>
+                    </Button.ContextMenu>
+                </Button>
                 <Separator/>
                 <TextBlock Text="搜索：" VerticalAlignment="Center" Margin="4,0,4,0"/>
                 <TextBox x:Name="SearchBox" Width="220" VerticalAlignment="Center"

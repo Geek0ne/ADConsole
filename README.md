@@ -4,7 +4,7 @@
 ![Platform](https://img.shields.io/badge/platform-Windows%2010%20%7C%2011-0078D4)
 ![.NET](https://img.shields.io/badge/.NET%20Framework-4.8-512BD4)
 ![License](https://img.shields.io/badge/license-Non--Commercial-orange)
-![Tests](https://img.shields.io/badge/tests-416%2F416-brightgreen)
+![Tests](https://img.shields.io/badge/tests-419%2F419-brightgreen)
 
 基于 **.NET Framework 4.8 + WPF + System.DirectoryServices（纯 LDAP/ADSI）** 的 Active Directory
 桌面管理客户端。无需安装 RSAT，无需 Visual Studio，编译后为单个 `ADConsole.exe`。
@@ -46,7 +46,7 @@
 - 用户 / 组 / 计算机列表：名称列带对象类型图标，状态列高亮禁用与锁定
 - 属性面板：DN、状态、部门、职位、邮箱、电话、密码时间、最后登录等
 - 关键字搜索、递归查询、包含子容器；支持按完整 DN 或自定义 LDAP 过滤器查询
-- 列表按类型切换（用户 / 组 / 计算机），类型图标、列显示开关、按类型自动隐藏无关列
+- 列表按类型切换（用户 / 组 / 计算机），类型图标、工具栏「显示列」下拉勾选（带 √ 标记）、按类型自动隐藏无关列
 - 新建用户 / 新建组对话框：表单居中、必填项红色星号、输入框内置浅色占位提示
 
 ### 对象管理
@@ -207,7 +207,7 @@ ADConsoleWpf\bin\Release\ADConsole.exe
 powershell -NoProfile -ExecutionPolicy Bypass -File .\tests\ADConsoleWpf.Tests.ps1
 ```
 
-当前结果：**416 / 416 通过**。测试只加载编译产物做纯逻辑断言，不连接 AD、不执行任何写操作。
+当前结果：**419 / 419 通过**。测试只加载编译产物做纯逻辑断言，不连接 AD、不执行任何写操作。
 若本机已存在真实凭据文件，DPAPI 往返测试会自动跳过，避免覆盖。
 
 ## 写操作验证清单

@@ -709,6 +709,7 @@ Assert-True "关于窗口自适应高度"      ($aboutSrc -match 'SizeToContent 
 Assert-True "关于窗口有高度上下限"    ($aboutSrc -match 'MinHeight' -and $aboutSrc -match 'MaxHeight')
 Assert-True "关于窗口无重复关闭按钮"  ($aboutSrc -notmatch 'Content = "关闭"')
 Assert-True "关于内容整体居中"        ($aboutSrc -match 'HorizontalAlignment\.Center')
+Assert-True "关于链接悬停不变红"      ($aboutSrc -match 'Foreground = LinkForeground' -and $aboutSrc -match 'LinkForeground = CreateLinkBrush')
 
 # ---------------- 22. 列表图标与状态样式 ----------------
 Write-Host "`n=== 22. 列表图标与状态样式 ===" -ForegroundColor Cyan
@@ -728,8 +729,9 @@ Assert-True "工具栏可切换对象类型"    ($mwXamlSrc -match 'KindBox')
 Assert-True "提供组与计算机视图"      ($mwXamlSrc -match 'Content="组"' -and $mwXamlSrc -match 'Content="计算机"')
 Assert-True "切换类型触发重新加载"    ($mwSrc -match 'KindBox_SelectionChanged' -and $mwSrc -match 'SetMode\(AdKind\.Group\)')
 Assert-True "部门/职位列默认隐藏"    ($mwXamlSrc -match 'x:Name="DeptColumn"[\s\S]{0,200}Visibility="Collapsed"' -and $mwXamlSrc -match 'x:Name="TitleColumn"[\s\S]{0,200}Visibility="Collapsed"')
-Assert-True "工具栏有列显示开关"      ($mwXamlSrc -match 'ShowDeptBox' -and $mwXamlSrc -match 'ShowTitleBox')
-Assert-True "列开关联动可见性"        ($mwSrc -match 'ColumnToggle_Changed' -and $mwSrc -match 'DeptColumn\.Visibility')
+Assert-True "工具栏有列显示勾选下拉"   ($mwXamlSrc -match 'x:Name="ColumnMenuButton"' -and $mwXamlSrc -match '<ContextMenu>' -and $mwXamlSrc -match 'x:Name="ShowDeptItem"[\s\S]{0,160}IsCheckable="True"' -and $mwXamlSrc -match 'x:Name="ShowTitleItem"[\s\S]{0,160}IsCheckable="True"' -and $mwXamlSrc -match 'StaysOpenOnClick="True"')
+Assert-True "列勾选联动可见性与记忆"   ($mwSrc -match 'ColumnMenuButton_Click' -and $mwSrc -match 'ColumnItem_Click' -and $mwSrc -match 'ShowDeptItem\.IsChecked' -and $mwSrc -match 'ShowTitleItem\.IsChecked' -and $mwSrc -match 'DeptColumn\.Visibility' -and $mwSrc -match 's\["ShowDept"\] = ShowDeptItem\.IsChecked')
+Assert-True "非用户视图禁用列勾选"     ($mwSrc -match 'ShowDeptItem\.IsEnabled = isUser' -and $mwSrc -match 'ShowTitleItem\.IsEnabled = isUser')
 Assert-True "组/计算机隐藏无关列"     ($mwSrc -match 'LastLogonColumn\.Visibility' -and $mwSrc -match 'PwdSetColumn\.Visibility')
 Assert-True "切换类型刷新列可见性"    ($mwSrc -match 'SetMode[\s\S]{0,200}UpdateColumnVisibility')
 Assert-True "DN 列自适应填满宽度"     ($mwXamlSrc -match 'Header="Distinguished Name"[\s\S]{0,150}Width="\*"')
@@ -907,6 +909,7 @@ Assert-Eq "没有完全静默的 catch" 0 $emptyCatches
 
 $appSrc = Get-Content (Join-Path $uiRoot 'App.xaml.cs') -Raw -Encoding UTF8
 Assert-True "全局异常写入日志" ($appSrc -match 'DispatcherUnhandledException' -and $appSrc -match 'AppLog\.Write')
+Assert-True "菜单栏点击后才展开菜单" ($appXamlSrc -notmatch 'MenuItem_InstantExpand' -and $appXamlSrc -notmatch 'EventSetter Event="MouseEnter"' -and $appSrc -notmatch 'MenuItem_InstantExpand')
 Assert-True "帮助菜单可打开日志目录" ($mwXamlSrc -match '打开日志目录')
 Assert-True "打开日志目录用资源管理器" ($mwSrc -match 'Menu_OpenLogFolder' -and $mwSrc -match 'explorer\.exe')
 

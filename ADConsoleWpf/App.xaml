@@ -7,11 +7,6 @@
         <BitmapImage x:Key="AppIcon" UriSource="app.ico"/>
         <SolidColorBrush x:Key="AccentBrush" Color="#FF2D6CDF"/>
         <SolidColorBrush x:Key="BorderBrush" Color="#FFD0D0D0"/>
-        <!-- 菜单悬停立即展开子菜单（Framework 4.8 没有 Menu.ShowDelay，
-             默认要等约 400ms，这里用 MouseEnter 直接打开绕过延迟） -->
-        <Style TargetType="MenuItem">
-            <EventSetter Event="MouseEnter" Handler="MenuItem_InstantExpand"/>
-        </Style>
         <!-- 表格单元格统一留白，避免文字紧贴列边框 -->
         <Style TargetType="DataGridCell">
             <Setter Property="Padding" Value="8,2"/>

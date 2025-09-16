@@ -12,6 +12,14 @@ namespace ADConsole.Dialogs
     {
         private const string Website = "https://geek0ne.com";
         private const string GitHub = "https://github.com/geek0ne";
+        private static readonly Brush LinkForeground = CreateLinkBrush();
+
+        private static Brush CreateLinkBrush()
+        {
+            SolidColorBrush brush = new SolidColorBrush(Color.FromRgb(0x2D, 0x6C, 0xDF));
+            brush.Freeze();
+            return brush;
+        }
 
         public AboutDialog(string account, string permission)
         {
@@ -111,7 +119,12 @@ namespace ADConsole.Dialogs
                 TextWrapping = TextWrapping.Wrap,
                 MaxWidth = 400
             };
-            Hyperlink link = new Hyperlink(new Run(text)) { ToolTip = url };
+            // 固定链接前景色；局部值优先于默认 Hyperlink 样式的悬停触发器，避免鼠标移上去变红
+            Hyperlink link = new Hyperlink(new Run(text))
+            {
+                ToolTip = url,
+                Foreground = LinkForeground
+            };
             link.Click += delegate { OpenUrl(url); };
             tb.Inlines.Add(link);
             return tb;

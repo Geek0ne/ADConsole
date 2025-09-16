@@ -141,8 +141,9 @@ namespace ADConsole
                 int i;
                 if (int.TryParse(v, out i) && i >= 0 && i < KindBox.Items.Count) KindBox.SelectedIndex = i;
             }
-            ShowDeptBox.IsChecked = s.ContainsKey("ShowDept") && s["ShowDept"] == "1";
-            ShowTitleBox.IsChecked = s.ContainsKey("ShowTitle") && s["ShowTitle"] == "1";
+            ShowDeptItem.IsChecked = s.ContainsKey("ShowDept") && s["ShowDept"] == "1";
+            ShowTitleItem.IsChecked = s.ContainsKey("ShowTitle") && s["ShowTitle"] == "1";
+            UpdateColumnVisibility();
         }
 
         /// <summary>退出时保存界面状态</summary>
@@ -157,8 +158,8 @@ namespace ADConsole
             s["Width"] = bounds.Width.ToString("0");
             s["Height"] = bounds.Height.ToString("0");
             s["Kind"] = KindBox.SelectedIndex.ToString();
-            s["ShowDept"] = ShowDeptBox.IsChecked == true ? "1" : "0";
-            s["ShowTitle"] = ShowTitleBox.IsChecked == true ? "1" : "0";
+            s["ShowDept"] = ShowDeptItem.IsChecked ? "1" : "0";
+            s["ShowTitle"] = ShowTitleItem.IsChecked ? "1" : "0";
             UiSettings.Save(s);
         }
 
@@ -634,8 +635,18 @@ namespace ADConsole
             }
         }
 
-        /// <summary>部门/说明列、职位列的显示开关（默认隐藏）</summary>
-        private void ColumnToggle_Changed(object sender, RoutedEventArgs e)
+        /// <summary>点击工具栏「显示列」打开可勾选的下拉菜单</summary>
+        private void ColumnMenuButton_Click(object sender, RoutedEventArgs e)
+        {
+            ContextMenu menu = ColumnMenuButton.ContextMenu;
+            if (menu == null) return;
+            menu.PlacementTarget = ColumnMenuButton;
+            menu.Placement = PlacementMode.Bottom;
+            menu.IsOpen = true;
+        }
+
+        /// <summary>勾选/取消列字段后立即刷新列表列可见性</summary>
+        private void ColumnItem_Click(object sender, RoutedEventArgs e)
         {
             UpdateColumnVisibility();
         }
@@ -643,6 +654,7 @@ namespace ADConsole
         /// <summary>
         /// 按当前对象类型控制列可见性：
         /// 组没有最后登录/密码时间；计算机没有部门/职位。
+        /// 部门/说明、职位列需在「显示列」下拉中勾选后才显示。
         /// </summary>
         private void UpdateColumnVisibility()
         {
@@ -654,10 +666,12 @@ namespace ADConsole
 
             LastLogonColumn.Visibility = (isUser || isComputer) ? Visibility.Visible : Visibility.Collapsed;
             PwdSetColumn.Visibility = isUser ? Visibility.Visible : Visibility.Collapsed;
-            DeptColumn.Visibility = isUser && ShowDeptBox != null && ShowDeptBox.IsChecked == true
-                ? Visibility.Visible : Visibility.Collapsed;
-            TitleColumn.Visibility = isUser && ShowTitleBox != null && ShowTitleBox.IsChecked == true
-                ? Visibility.Visible : Visibility.Collapsed;
+            bool showDept = isUser && ShowDeptItem != null && ShowDeptItem.IsChecked;
+            bool showTitle = isUser && ShowTitleItem != null && ShowTitleItem.IsChecked;
+            DeptColumn.Visibility = showDept ? Visibility.Visible : Visibility.Collapsed;
+            TitleColumn.Visibility = showTitle ? Visibility.Visible : Visibility.Collapsed;
+            if (ShowDeptItem != null) ShowDeptItem.IsEnabled = isUser;
+            if (ShowTitleItem != null) ShowTitleItem.IsEnabled = isUser;
         }
 
         // ---------------- 选中与详情 ----------------
