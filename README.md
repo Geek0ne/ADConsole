@@ -11,6 +11,8 @@
 
 > 本项目只维护 WPF 客户端。旧的 PowerShell/WinForms 版本已从仓库移除，
 > 如仍需查阅，可在 Git 历史中找回。
+>
+> 项目主页：<https://geek0ne.github.io/ADConsole/>
 
 ## 为什么还要一个 AD 控制台？
 
@@ -189,6 +191,8 @@ ADConsoleWpf\bin\Release\ADConsole.exe
 │  ├─ ADConsoleWpf.Tests.ps1       # 逻辑层自动化测试
 │  └─ ADConsole.Integration.ps1    # 只读集成冒烟（需真实域）
 ├─ docs/
+│  ├─ index.html / styles.css / app.js  # 项目介绍网站（GitHub Pages）
+│  ├─ assets/                  # 网站图标与界面截图
 │  ├─ ROADMAP.md               # 待办与进度
 │  └─ releases/                # 各版本发布说明
 ├─ .github/workflows/build.yml # CI：构建 + 测试
@@ -266,5 +270,6 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\tests\ADConsoleWpf.Tests.p
 
 ## 相关文档
 
+- [项目主页](https://geek0ne.github.io/ADConsole/)
 - [路线图与待办](docs/ROADMAP.md)
 - [发布说明](docs/releases/)

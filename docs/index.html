@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>ADConsole · 轻量级 AD 域控管理控制台</title>
+    <meta name="description" content="ADConsole 是一款基于 .NET Framework 4.8 + WPF 的轻量级 Active Directory 域控管理控制台：无需安装 RSAT，单文件运行，支持用户、组、计算机管理，按目标对象 ACL 动态判定权限，内置审计日志与诊断导出。">
+    <meta name="theme-color" content="#2463c9">
+    <link rel="icon" type="image/png" href="assets/app-icon.png">
+    <link rel="apple-touch-icon" href="assets/app-icon.png">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="ADConsole · 轻量级 AD 域控管理控制台">
+    <meta property="og:description" content="无需 RSAT，单文件运行。聚焦日常 AD 运维的用户、组与计算机管理工具。">
+    <meta property="og:url" content="https://geek0ne.github.io/ADConsole/">
+    <meta property="og:image" content="https://geek0ne.github.io/ADConsole/assets/screenshot-main.png">
+    <meta name="twitter:card" content="summary_large_image">
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <header class="site-header">
+        <div class="container nav">
+            <a class="brand" href="#top" aria-label="ADConsole 首页">
+                <img src="assets/app-icon.png" width="30" height="30" alt="">
+                <span>ADConsole</span>
+            </a>
+            <nav class="nav-links" aria-label="主导航">
+                <a href="#why">定位</a>
+                <a href="#features">功能</a>
+                <a href="#operations">可靠性</a>
+                <a href="#download">下载</a>
+                <a href="#faq">常见问题</a>
+                <a href="https://github.com/Geek0ne/ADConsole" target="_blank" rel="noopener">GitHub</a>
+            </nav>
+            <a class="btn btn-primary btn-sm" href="#download">立即下载</a>
+        </div>
+    </header>
+
+    <main id="top">
+        <section class="hero">
+            <div class="container hero-grid">
+                <div class="hero-copy">
+                    <p class="eyebrow"><span class="eyebrow-dot"></span>Active Directory 桌面管理工具</p>
+                    <h1>把日常 AD 运维，<br><span>收进一个轻量控制台</span></h1>
+                    <p class="lead">
+                        无需安装 RSAT，双击即可运行。ADConsole 基于 .NET Framework 4.8、WPF 与纯 LDAP/ADSI，
+                        为域管理员和一线运维提供更轻、更快的日常操作入口。
+                    </p>
+                    <div class="hero-actions">
+                        <a class="btn btn-primary" href="https://github.com/Geek0ne/ADConsole/releases/latest/download/ADConsole.exe">下载 <span data-latest-version>v1.8.0</span></a>
+                        <a class="btn btn-ghost" href="https://github.com/Geek0ne/ADConsole" target="_blank" rel="noopener">查看源码</a>
+                    </div>
+                    <ul class="hero-meta">
+                        <li>Windows 10 / 11</li>
+                        <li>.NET Framework 4.8</li>
+                        <li>非商业免费</li>
+                    </ul>
+                </div>
+                <figure class="hero-visual">
+                    <div class="hero-badge"><span data-latest-version>v1.8.0</span> · 419 项测试通过</div>
+                    <div class="window-frame">
+                        <div class="window-bar">
+                            <span></span><span></span><span></span>
+                            <em>AD 域控管理控制台 - example.com</em>
+                        </div>
+                        <img src="assets/screenshot-main.png" width="2400" height="1200" alt="ADConsole 主界面：组织单位树、用户列表与属性面板（示例数据）">
+                    </div>
+                    <figcaption>界面截图使用 example.com 示例数据，不含真实域信息</figcaption>
+                </figure>
+            </div>
+        </section>
+
+        <section class="stats-section" aria-label="项目概览">
+            <div class="container">
+                <div class="stats">
+                    <div class="stat">
+                        <strong>1</strong>
+                        <span>个可执行文件，双击运行</span>
+                    </div>
+                    <div class="stat">
+                        <strong>0</strong>
+                        <span>RSAT 依赖，无需额外安装</span>
+                    </div>
+                    <div class="stat">
+                        <strong>419</strong>
+                        <span>项自动化测试全部通过</span>
+                    </div>
+                    <div class="stat">
+                        <strong data-latest-version>v1.8.0</strong>
+                        <span>当前最新发布版本</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="why" class="section">
+            <div class="container">
+                <div class="section-heading">
+                    <p class="eyebrow"><span class="eyebrow-dot"></span>为什么还要一个 AD 控制台</p>
+                    <h2>ADUC 很全面，日常运维可以更轻</h2>
+                    <p>微软自带的 ADUC 功能完整，但依赖 RSAT 并与系统版本绑定。ADConsole 不试图替代它，而是把每天重复的高频操作收进一个开箱即用的小工具。</p>
+                </div>
+                <div class="principles">
+                    <article class="principle">
+                        <span class="num">01</span>
+                        <h3>轻量启动</h3>
+                        <p>编译后只有一个 ADConsole.exe，无需 RSAT、无需 Visual Studio，也不依赖安装包。拷贝到运维机或跳板机即可使用。</p>
+                    </article>
+                    <article class="principle">
+                        <span class="num">02</span>
+                        <h3>权限由 AD 决定</h3>
+                        <p>状态栏与写操作门禁按当前选中对象的 ACL 动态判定，尊重 Deny ACE，只读账户和 OU 委派管理员都能得到准确反馈。</p>
+                    </article>
+                    <article class="principle">
+                        <span class="num">03</span>
+                        <h3>聚焦高频操作</h3>
+                        <p>用户、组、计算机的日常维护、批量导入导出、密码到期提醒、登录历史查询、回收站与原始属性编辑，集中在一个窗口完成。</p>
+                    </article>
+                </div>
+            </div>
+        </section>
+
+        <section id="features" class="section features-section">
+            <div class="container">
+                <div class="section-heading">
+                    <p class="eyebrow"><span class="eyebrow-dot"></span>核心功能</p>
+                    <h2>覆盖域控日常运维的主要场景</h2>
+                    <p>从目录浏览到对象维护，再到审计与排障，所有写操作均由当前登录的域账户执行，并由 AD 本身判定权限。</p>
+                </div>
+                <div class="features-grid">
+                    <article class="feature">
+                        <div class="feature-icon" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                                <rect x="3" y="4" width="6" height="4" rx="1"></rect>
+                                <rect x="15" y="10" width="6" height="4" rx="1"></rect>
+                                <rect x="3" y="16" width="6" height="4" rx="1"></rect>
+                                <path d="M6 8v8M9 12h6"></path>
+                            </svg>
+                        </div>
+                        <h3>目录浏览与搜索</h3>
+                        <p>OU 树浏览，用户 / 组 / 计算机类型切换，关键字、完整 DN、LDAP 过滤器与前缀搜索，支持递归查询子容器。</p>
+                    </article>
+                    <article class="feature">
+                        <div class="feature-icon" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                                <circle cx="12" cy="8" r="3.5"></circle>
+                                <path d="M5 20c.8-3.5 3.4-5.5 7-5.5s6.2 2 7 5.5"></path>
+                            </svg>
+                        </div>
+                        <h3>用户全流程管理</h3>
+                        <p>新建、编辑属性、重置密码、启用 / 禁用、解锁、删除、移动、重命名与复制为新用户，重命名时可同步显示名。</p>
+                    </article>
+                    <article class="feature">
+                        <div class="feature-icon" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                                <circle cx="9" cy="8" r="3"></circle>
+                                <path d="M3.5 19c.6-3 2.7-4.8 5.5-4.8s4.9 1.8 5.5 4.8"></path>
+                                <path d="M16 6.2a3 3 0 0 1 0 5.6M17.5 14.6c1.8.4 3 1.9 3.5 4.4"></path>
+                            </svg>
+                        </div>
+                        <h3>组与成员管理</h3>
+                        <p>新建组、添加或移除成员、查看嵌套成员；用户侧也可直接编辑所属组，与 dsa.msc 的日常操作习惯一致。</p>
+                    </article>
+                    <article class="feature">
+                        <div class="feature-icon" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M12 4v11M8 11l4 4 4-4M4 20h16"></path>
+                            </svg>
+                        </div>
+                        <h3>批量与导入导出</h3>
+                        <p>列表多选后批量启用 / 禁用或移动到目标 OU；支持按当前列表导出 CSV，以及通过 CSV 批量导入新建用户。</p>
+                    </article>
+                    <article class="feature">
+                        <div class="feature-icon" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M12 3l7 3v5c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z"></path>
+                                <path d="M9 12l2 2 4-4"></path>
+                            </svg>
+                        </div>
+                        <h3>按对象 ACL 控权</h3>
+                        <p>写菜单和操作按目标对象的 ACL 动态启用，尊重显式 Deny ACE；高权限组判定收窄到域管理员与企业管理员等关键 RID。</p>
+                    </article>
+                    <article class="feature">
+                        <div class="feature-icon" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                                <circle cx="8" cy="15" r="3.5"></circle>
+                                <path d="M10.5 12.5L19 4M15 8l3 3M17 6l2 2"></path>
+                            </svg>
+                        </div>
+                        <h3>密码与安全</h3>
+                        <p>密码到期提醒、登录历史查询、只读读取 LAPS 本地管理员密码，以及域信息中的细粒度密码策略（PSO）查看。</p>
+                    </article>
+                    <article class="feature">
+                        <div class="feature-icon" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5"></path>
+                            </svg>
+                        </div>
+                        <h3>回收站与还原</h3>
+                        <p>工具菜单中的回收站可只读枚举已删除对象，并支持按原位置还原；还原前建议先在测试域验证。</p>
+                    </article>
+                    <article class="feature">
+                        <div class="feature-icon" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                                <rect x="5" y="4" width="14" height="16" rx="2"></rect>
+                                <path d="M8 9h8M8 13h8M8 17h5"></path>
+                            </svg>
+                        </div>
+                        <h3>审计与诊断</h3>
+                        <p>操作审计日志记录时间、账户、DN、动作与结果，绝不记录密码；帮助菜单可一键导出环境信息与最近日志。</p>
+                    </article>
+                </div>
+            </div>
+        </section>
+
+        <section id="operations" class="ops-section">
+            <div class="container">
+                <div class="ops-grid">
+                    <div class="ops-copy">
+                        <p class="eyebrow eyebrow-light"><span class="eyebrow-dot"></span>为真实运维场景设计</p>
+                        <h2>少一点等待，多一点确定性</h2>
+                        <p class="ops-lead">域环境里的一次卡顿、一条模糊的报错，都会拖慢整批操作。ADConsole 在连接、查询、密码设置和日志上做了多项兜底。</p>
+                        <ul class="check-list">
+                            <li>
+                                <span class="check-icon" aria-hidden="true">
+                                    <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 6.2l2.5 2.4L10 3"></path></svg>
+                                </span>
+                                <div><strong>DC 故障切换与重试</strong>：查询失败时自动切换另一台域控重试一次；登录失败则退回域名重新发现。</div>
+                            </li>
+                            <li>
+                                <span class="check-icon" aria-hidden="true">
+                                    <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 6.2l2.5 2.4L10 3"></path></svg>
+                                </span>
+                                <div><strong>LDAPS 密码重试</strong>：设置密码失败时自动经 636 端口重试，并给出证书或端口排查提示。</div>
+                            </li>
+                            <li>
+                                <span class="check-icon" aria-hidden="true">
+                                    <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 6.2l2.5 2.4L10 3"></path></svg>
+                                </span>
+                                <div><strong>后台加载与边界保护</strong>：目录查询异步执行，搜索结果上限 5000 条；窗口状态与列显示记忆在本机。</div>
+                            </li>
+                            <li>
+                                <span class="check-icon" aria-hidden="true">
+                                    <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 6.2l2.5 2.4L10 3"></path></svg>
+                                </span>
+                                <div><strong>可追溯的操作记录</strong>：审计日志与诊断导出帮助快速定位问题，同时避免密码进入日志或报告。</div>
+                            </li>
+                        </ul>
+                    </div>
+                    <aside class="log-card" aria-label="审计日志示例">
+                        <div class="log-head">
+                            <span class="dot"></span>
+                            <span>audit.log</span>
+                            <span class="log-tag">本地文件</span>
+                        </div>
+                        <pre><span class="t">2025-09-24 10:12:08</span>  <span class="u">ops.admin</span>  重置密码  <span class="o">CN=张伟</span>       <span class="ok">成功</span>
+<span class="t">2025-09-24 10:13:41</span>  <span class="u">ops.admin</span>  启用账号  <span class="o">CN=李娜</span>       <span class="ok">成功</span>
+<span class="t">2025-09-24 10:14:02</span>  <span class="u">ops.admin</span>  移动对象  <span class="o">CN=王强</span>       <span class="ok">成功</span>
+<span class="t">2025-09-24 10:15:19</span>  <span class="u">ops.admin</span>  添加成员  <span class="o">CN=运维组</span>     <span class="ok">成功</span></pre>
+                        <p class="log-foot">仅记录时间、账户、DN、动作与结果，不记录密码。示例内容为虚构数据。</p>
+                    </aside>
+                </div>
+            </div>
+        </section>
+
+        <section id="download" class="section download-section">
+            <div class="container">
+                <div class="download-card">
+                    <div class="download-main">
+                        <p class="eyebrow"><span class="eyebrow-dot"></span>获取 ADConsole</p>
+                        <h2>下载最新版本，双击即可运行</h2>
+                        <p>当前版本 <strong data-latest-version>v1.8.0</strong>。只需要可执行文件时，下载单个 exe 即可；完整包额外包含 README 与许可证。</p>
+                        <div class="actions">
+                            <a class="btn btn-primary" href="https://github.com/Geek0ne/ADConsole/releases/latest/download/ADConsole.exe">
+                                <span>下载 ADConsole.exe</span>
+                                <small>约 364 KB</small>
+                            </a>
+                            <a class="btn btn-outline" data-zip-link href="https://github.com/Geek0ne/ADConsole/releases/download/v1.8.0/ADConsole-v1.8.0-win-x64.zip">下载完整包 ZIP</a>
+                        </div>
+                        <ul class="requirements">
+                            <li>Windows 10 / 11 或 Windows Server 2012 及以上</li>
+                            <li>.NET Framework 4.8（Windows 10 / 11 通常已自带）</li>
+                            <li>使用具备相应权限的域账户登录</li>
+                        </ul>
+                    </div>
+                    <aside class="release-card">
+                        <div class="release-top">
+                            <span class="release-label">Latest release</span>
+                            <span class="release-badge" data-latest-version>v1.8.0</span>
+                        </div>
+                        <dl>
+                            <div>
+                                <dt>发布说明</dt>
+                                <dd><a data-release-link href="https://github.com/Geek0ne/ADConsole/releases/tag/v1.8.0">查看 v1.8.0 更新内容 →</a></dd>
+                            </div>
+                            <div>
+                                <dt>运行依赖</dt>
+                                <dd>.NET Framework 4.8</dd>
+                            </div>
+                            <div>
+                                <dt>测试状态</dt>
+                                <dd>419 项自动化测试通过</dd>
+                            </div>
+                            <div>
+                                <dt>许可证</dt>
+                                <dd>非商业免费，需标注来源</dd>
+                            </div>
+                        </dl>
+                        <p class="release-note">写操作由当前域账户权限与 AD ACL 决定；首次使用建议先在测试 OU 验证写操作。</p>
+                    </aside>
+                </div>
+            </div>
+        </section>
+
+        <section id="faq" class="section faq-section">
+            <div class="container narrow">
+                <div class="section-heading center">
+                    <p class="eyebrow"><span class="eyebrow-dot"></span>常见问题</p>
+                    <h2>开始使用前，你可能想知道</h2>
+                </div>
+                <div class="faq-list">
+                    <details open>
+                        <summary>ADConsole 和 Windows 自带的 ADUC 是什么关系？</summary>
+                        <p>ADConsole 是 ADUC 的补充，而不是替代。它聚焦日常高频操作，例如快速搜索、用户启停与改密、批量导入、密码到期提醒和审计记录；复杂的架构操作、站点与复制拓扑等仍建议使用 ADUC 或专用管理工具。</p>
+                    </details>
+                    <details>
+                        <summary>需要安装 RSAT 或额外运行时吗？</summary>
+                        <p>不需要 RSAT，也不需要安装额外的应用程序运行时。程序基于 .NET Framework 4.8，Windows 10 和 Windows 11 通常已经自带；较旧的系统可按 README 中的官方下载地址安装 .NET Framework 4.8。</p>
+                    </details>
+                    <details>
+                        <summary>写操作安全吗？权限是怎么判断的？</summary>
+                        <p>所有写操作均通过当前登录的域账户执行，最终权限由 AD 本身判定。ADConsole 会在选中对象或 OU 时按目标对象的 ACL 动态更新写菜单门禁，并尊重显式 Deny ACE；删除、批量移动等操作都需要明确确认。</p>
+                    </details>
+                    <details>
+                        <summary>登录凭据会保存在哪里？</summary>
+                        <p>只有在勾选自动登录时，凭据才会使用 Windows DPAPI 加密保存在本机；密码不会写入日志、诊断报告或导出的文件。首次在生产域使用前，建议先用测试账号和测试 OU 验证写操作。</p>
+                    </details>
+                    <details>
+                        <summary>如何反馈问题或参与改进？</summary>
+                        <p>可以在 GitHub 仓库提交 Issue。项目可免费用于非商业用途；二次开发或再分发时请保留项目名称与原作者署名，商业使用需获得作者书面许可。</p>
+                    </details>
+                </div>
+            </div>
+        </section>
+
+        <section class="section license-section">
+            <div class="container">
+                <div class="license-card">
+                    <div>
+                        <p class="eyebrow"><span class="eyebrow-dot"></span>许可证</p>
+                        <h2>开源，但保留清晰的边界</h2>
+                        <p>ADConsole 可免费用于非商业用途。发布修改版或衍生作品时，请在显著位置标注项目名称 ADConsole 与原作者 Geek0ne；商业使用需事先获得作者书面许可。</p>
+                        <a class="text-link" href="https://github.com/Geek0ne/ADConsole/blob/main/LICENSE" target="_blank" rel="noopener">阅读完整许可证 →</a>
+                    </div>
+                    <ul class="license-badges">
+                        <li>非商业使用免费</li>
+                        <li>衍生作品需标注来源</li>
+                        <li>商业用途需获得授权</li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="site-footer">
+        <div class="container footer-grid">
+            <div class="footer-brand">
+                <img src="assets/app-icon.png" width="34" height="34" alt="">
+                <div>
+                    <strong>ADConsole</strong>
+                    <p>轻量级 Active Directory 桌面管理控制台</p>
+                </div>
+            </div>
+            <nav class="footer-links" aria-label="页脚导航">
+                <a href="#features">功能</a>
+                <a href="#download">下载</a>
+                <a href="https://github.com/Geek0ne/ADConsole#readme" target="_blank" rel="noopener">文档</a>
+                <a href="https://github.com/Geek0ne/ADConsole/issues" target="_blank" rel="noopener">问题反馈</a>
+                <a href="https://github.com/Geek0ne/ADConsole/releases" target="_blank" rel="noopener">更新日志</a>
+                <a href="https://github.com/Geek0ne" target="_blank" rel="noopener">Geek0ne</a>
+            </nav>
+            <p class="footer-copy">© 2025 Geek0ne · 非商业许可证 · 界面截图使用示例数据</p>
+        </div>
+    </footer>
+
+    <script src="app.js" defer></script>
+</body>
+</html>
